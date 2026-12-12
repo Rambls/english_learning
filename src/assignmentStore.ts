@@ -50,8 +50,11 @@ function save(a: ActiveAssignment | null): void {
   }
 }
 
-export const acceptAssignment = (a: Assignment, cloudId?: string): void =>
-  save({ ...a, acceptedAt: Date.now(), results: {}, ...(cloudId ? { cloudId } : {}) })
+export const acceptAssignment = (
+  a: Assignment,
+  cloudId?: string,
+  results: ActiveAssignment['results'] = {},
+): void => save({ ...a, acceptedAt: Date.now(), results, ...(cloudId ? { cloudId } : {}) })
 
 export const removeAssignment = (): void => save(null)
 

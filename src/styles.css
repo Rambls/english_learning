@@ -1664,7 +1664,105 @@ a.btn {
   font-size: 0.95rem;
 }
 
-/* Sign-in screen */
+/* Teacher: the student */
+.dash-head {
+  display: grid;
+  gap: 8px;
+}
+.dash-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  gap: 12px;
+}
+
+/* Page title with the user, settings and sign-out at the top right */
+.page-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+}
+.page-head .page-title {
+  min-width: 0;
+  margin-right: auto;
+}
+.user-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+  min-width: 0;
+}
+.user-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 6px;
+  color: var(--label);
+  font-weight: 600;
+  text-decoration: none;
+  min-width: 0;
+}
+.user-name span {
+  max-width: 14rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.user-name[aria-current='page'] {
+  color: var(--blue);
+}
+.user-bar .btn {
+  flex: none;
+  white-space: nowrap;
+}
+.icon-only {
+  width: 44px;
+  padding: 0;
+  text-decoration: none;
+}
+.icon-only[aria-current='page'] {
+  background: var(--blue-soft);
+}
+@media (min-width: 1024px) {
+  .user-bar {
+    margin-top: 2px;
+  }
+}
+@media (max-width: 560px) {
+  .page-head .user-bar {
+    order: -1;
+    width: 100%;
+    justify-content: flex-end;
+  }
+  .signout-text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
+}
+
+/* Admin: users */
+.user-row {
+  flex-wrap: wrap;
+}
+.user-row .cell-text {
+  min-width: 12rem;
+  overflow-wrap: anywhere;
+}
+.user-tags,
+.user-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+/* Loading and error screens before the app */
 .gate {
   max-width: 26rem;
   margin: 0 auto;
@@ -1674,8 +1772,184 @@ a.btn {
   gap: 16px;
   padding: 24px 16px;
 }
-.gate h1 {
+
+/* Sign-in page */
+.login {
+  min-height: 100dvh;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+.login-hero {
+  background: linear-gradient(150deg, #0a449c, #12306b 60%, #3b2a6e);
+  color: #fff;
+  padding: 28px 24px;
+  display: grid;
+  gap: 16px;
+  align-content: center;
+}
+.login-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-weight: 700;
+  font-size: 1.25rem;
+}
+.login-logo {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.16);
+}
+.login-hero h1 {
   margin: 0;
+  font-size: 1.75rem;
+  line-height: 1.2;
+  max-width: 18ch;
+}
+.login-hero ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: none;
+  gap: 14px;
+}
+.login-hero li {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  max-width: 36ch;
+}
+.login-hero li .icon {
+  margin-top: 3px;
+}
+.login-panel {
+  display: grid;
+  gap: 16px;
+  align-content: center;
+  justify-items: center;
+  padding: 24px 16px 40px;
+}
+.login-lang {
+  display: flex;
+  gap: 4px;
+}
+.login-lang button {
+  min-height: 44px;
+  padding: 0 14px;
+  border: 0;
+  background: transparent;
+  border-radius: 12px;
+  color: var(--label2);
+  font-weight: 600;
+}
+.login-lang button[aria-pressed='true'] {
+  background: var(--blue-soft);
+  color: var(--blue);
+}
+.login-card {
+  width: 100%;
+  max-width: 24rem;
+  background: var(--card);
+  border-radius: 24px;
+  box-shadow: var(--shadow);
+  padding: 28px 24px;
+  display: grid;
+  gap: 14px;
+}
+.login-card h2 {
+  margin: 0;
+  font-size: 1.5rem;
   text-align: center;
-  font-size: 2rem;
+}
+.btn.google {
+  background: var(--card);
+  color: var(--label);
+  border: 1px solid var(--sep);
+}
+.divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+  color: var(--label2);
+  font-size: 0.875rem;
+}
+.divider::before,
+.divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--sep);
+}
+.login-tabs button {
+  flex: 1;
+}
+.login-tabs button[aria-pressed='true'] {
+  background: var(--seg-on);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18);
+  font-weight: 600;
+}
+.field {
+  display: grid;
+  gap: 6px;
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+.field .input {
+  background: var(--fill);
+  box-shadow: none;
+  font-weight: 400;
+}
+.password {
+  position: relative;
+  display: grid;
+}
+.password .input {
+  padding-right: 56px;
+}
+.password .icon-btn {
+  position: absolute;
+  right: 4px;
+  top: 4px;
+  background: transparent;
+  color: var(--label2);
+}
+.password .icon-btn[aria-pressed='true'] {
+  color: var(--blue);
+  background: var(--blue-soft);
+}
+.login-note {
+  margin: 0;
+  border-radius: 12px;
+  padding: 10px 14px;
+  font-size: 0.95rem;
+}
+.login-note.bad {
+  background: var(--red-bg);
+  color: var(--red);
+}
+.login-note.ok {
+  background: var(--green-bg);
+  color: var(--green);
+}
+.login-card .btn.wide {
+  margin-top: 0;
+}
+
+@media (min-width: 900px) {
+  .login {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  }
+  .login-hero {
+    padding: 64px;
+    gap: 28px;
+  }
+  .login-hero h1 {
+    font-size: 2.75rem;
+  }
+  .login-hero ul {
+    display: grid;
+  }
 }

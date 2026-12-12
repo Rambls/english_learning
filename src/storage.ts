@@ -5,13 +5,24 @@ import type { ProgressState } from './types'
 
 export const STORAGE_KEY = 'vocab-v2'
 const LEGACY_KEY = 'vocab-learned-v1'
+/** Language picked on the sign-in screen, before there is any saved progress. */
+export const LOGIN_LOCALE_KEY = 'vocab-login-locale'
 
-const browserLanguages = (): readonly string[] =>
-  typeof navigator === 'undefined'
-    ? []
-    : navigator.languages?.length
-      ? navigator.languages
-      : [navigator.language]
+const browserLanguages = (): readonly string[] => {
+  const own =
+    typeof navigator === 'undefined'
+      ? []
+      : navigator.languages?.length
+        ? navigator.languages
+        : [navigator.language]
+  let picked: string | null = null
+  try {
+    picked = localStorage.getItem(LOGIN_LOCALE_KEY)
+  } catch {
+    /* storage unavailable */
+  }
+  return picked ? [picked, ...own] : own
+}
 
 const hasLocale = (raw: unknown): boolean =>
   typeof raw === 'object' &&

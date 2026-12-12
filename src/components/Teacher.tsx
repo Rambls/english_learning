@@ -1,26 +1,40 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { WORDS, nativeOf } from '../domain/words'
 import { norm } from '../domain/srs'
-import { MAX_ASSIGNED, encodeAssignment } from '../domain/assignment'
-import { acceptAssignment } from '../assignmentStore'
-import { copyText } from '../lib/clipboard'
-import { useApp, statusOf } from '../store'
+import { MAX_ASSIGNED } from '../domain/assignment'
+import { useCloud } from '../cloud/CloudProvider'
+import { fetchPeople, sendAssignment, type Profile } from '../cloud/api'
+import { useApp } from '../store'
 import Icon from './Icon'
-import SendToStudent from './SendToStudent'
 
 const SHOWN = 40
 
-/** Teacher page: pick up to five words, then send the student a code or a link. */
+/** Teacher: pick up to five words and assign them to the student. */
 export default function Teacher() {
   const { t } = useTranslation()
-  const { state, lang } = useApp()
+  const { lang } = useApp()
+  const { user } = useCloud()
   const navigate = useNavigate()
   const [query, setQuery] = useState('')
   const [picked, setPicked] = useState<number[]>([])
   const [note, setNote] = useState('')
-  const [copied, setCopied] = useState<'code' | 'link' | null>(null)
+  const [students, setStudents] = useState<Profile[]>([])
+  const [student, setStudent] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [failed, setFailed] = useState(false)
+  const userId = user?.id
+
+  useEffect(() => {
+    if (!userId) return
+    fetchPeople(userId)
+      .then((p) => {
+        setStudents(p.students)
+        setStudent(p.students[0]?.id ?? '')
+      })
+      .catch(() => setFailed(true))
+  }, [userId])
 
   const matches = useMemo(() => {
     const needle = norm(query)
@@ -33,14 +47,19 @@ export default function Teacher() {
   const toggle = (i: number) =>
     setPicked((p) => (p.includes(i) ? p.filter((x) => x !== i) : p.length >= MAX_ASSIGNED ? p : [...p, i]))
 
-  const assignment = { words: picked.map((i) => WORDS[i].en), note: note.trim() }
-  const code = picked.length ? encodeAssignment(assignment) : ''
-  const link = code ? `${window.location.origin}${window.location.pathname}#/assignment/${code}` : ''
-
-  const copy = async (what: 'code' | 'link') => {
-    if (await copyText(what === 'code' ? code : link)) {
-      setCopied(what)
-      window.setTimeout(() => setCopied(null), 2500)
+  const assign = async () => {
+    setBusy(true)
+    setFailed(false)
+    try {
+      await sendAssignment(
+        student,
+        picked.map((i) => WORDS[i].en),
+        note.trim(),
+      )
+      navigate('/')
+    } catch {
+      setFailed(true)
+      setBusy(false)
     }
   }
 
@@ -79,9 +98,6 @@ export default function Teacher() {
                     <b lang="en">{w.en}</b>
                     <small lang={lang}>{nativeOf(w, lang)}</small>
                   </span>
-                  <span className={'lvl ' + statusOf(state.cards[i])}>
-                    {t(`status.${statusOf(state.cards[i])}`)}
-                  </span>
                 </button>
               </li>
             )
@@ -91,6 +107,22 @@ export default function Teacher() {
       </div>
 
       <aside className="card teacher-panel" aria-labelledby="h-picked">
+        {students.length > 0 ? (
+          <select
+            className="input small"
+            aria-label={t('cloud.student')}
+            value={student}
+            onChange={(e) => setStudent(e.target.value)}
+          >
+            {students.map((s) => (
+              <option key={s.id} value={s.id}>
+                {s.name || t('cloud.student')}
+              </option>
+            ))}
+          </select>
+        ) : (
+          <p className="muted small-note">{t('dash.noStudent')}</p>
+        )}
         <h2 id="h-picked" className="h-sm" aria-live="polite">
           {t('teacher.picked', { n: picked.length, max: MAX_ASSIGNED })}
         </h2>
@@ -113,7 +145,6 @@ export default function Teacher() {
             </li>
           ))}
         </ul>
-
         <label className="sr-only" htmlFor="teacher-note">
           {t('teacher.note')}
         </label>
@@ -125,40 +156,14 @@ export default function Teacher() {
           value={note}
           onChange={(e) => setNote(e.target.value)}
         />
-
-        <SendToStudent words={assignment.words} note={assignment.note} />
-
-        {code && (
-          <>
-            <label className="group-h" htmlFor="teacher-code">
-              {t('teacher.code')}
-            </label>
-            <textarea
-              id="teacher-code"
-              className="input code"
-              readOnly
-              rows={3}
-              value={code}
-              onFocus={(e) => e.target.select()}
-            />
-            <button className="btn primary wide" onClick={() => void copy('code')}>
-              {copied === 'code' ? t('sync.copied') : t('teacher.copyCode')}
-            </button>
-            <button className="btn wide" onClick={() => void copy('link')}>
-              {copied === 'link' ? t('sync.copied') : t('teacher.copyLink')}
-            </button>
-            <button
-              className="btn ghost wide"
-              onClick={() => {
-                acceptAssignment(assignment)
-                navigate('/')
-              }}
-            >
-              {t('teacher.assignHere')}
-            </button>
-            <p className="muted small-note">{t('teacher.how')}</p>
-          </>
-        )}
+        <button
+          className="btn success wide"
+          disabled={busy || !student || !picked.length}
+          onClick={() => void assign()}
+        >
+          {t('cloud.send')}
+        </button>
+        <div role="alert">{failed && <p className="bad-t">{t('cloud.failed')}</p>}</div>
       </aside>
     </div>
   )

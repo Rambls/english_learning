@@ -4,23 +4,28 @@ import { useTranslation } from 'react-i18next'
 import { useApp, computeStats } from '../store'
 import { PRACTICE, PRACTICE_BY_MODE, isPracticeMode } from '../practice'
 import Icon, { type IconName } from './Icon'
-import { cloudEnabled } from '../cloud/client'
+import { useProfile, type Role } from '../cloud/role'
+import { useCloud } from '../cloud/CloudProvider'
+import { supabase } from '../cloud/client'
 
 interface Page {
   to: string
   end?: boolean
   icon: IconName
-  key: 'nav.home' | 'nav.words' | 'nav.settings' | 'nav.teacher' | 'nav.account'
+  key: 'nav.home' | 'nav.words' | 'nav.student' | 'nav.assign' | 'nav.users'
 }
 
-const PAGES: Page[] = [
-  { to: '/', end: true, icon: 'home', key: 'nav.home' },
-  { to: '/words', icon: 'book', key: 'nav.words' },
-  { to: '/teacher', icon: 'teacher', key: 'nav.teacher' },
-  { to: '/settings', icon: 'gear', key: 'nav.settings' },
-  // only when the app is built with a server
-  ...(cloudEnabled ? [{ to: '/account', icon: 'user', key: 'nav.account' } as const] : []),
-]
+// Main features only. Settings and the account live in the top-right corner.
+const PAGES: Record<Role, Page[]> = {
+  student: [
+    { to: '/', end: true, icon: 'home', key: 'nav.home' },
+    { to: '/words', icon: 'book', key: 'nav.words' },
+  ],
+  teacher: [
+    { to: '/', end: true, icon: 'home', key: 'nav.student' },
+    { to: '/assign', icon: 'teacher', key: 'nav.assign' },
+  ],
+}
 
 const SIDEBAR_KEY = 'vocab-sidebar'
 
@@ -54,20 +59,21 @@ export default function Shell() {
   const mode = practice?.params.mode
   const cfg = isPracticeMode(mode) ? PRACTICE_BY_MODE[mode] : null
   const inSession = Boolean(cfg)
+  const { role, name, admin } = useProfile()
+  const { user } = useCloud()
+  const userName = name || user?.email || ''
+  const pages: Page[] = admin
+    ? [...PAGES[role], { to: '/users', icon: 'users', key: 'nav.users' }]
+    : PAGES[role]
+  const page = pages.find((p) => (p.end ? pathname === p.to : pathname.startsWith(p.to)))
   const title = cfg
     ? t(`practice.${cfg.mode}.title`)
     : t(
-        pathname.startsWith('/words')
-          ? 'nav.words'
-          : pathname === '/settings'
-            ? 'nav.settings'
-            : pathname === '/account'
-              ? 'nav.account'
-              : pathname === '/teacher'
-                ? 'nav.teacher'
-                : pathname.startsWith('/assignment')
-                  ? 'assignment.title'
-                  : 'nav.home',
+        pathname === '/settings'
+          ? 'nav.settings'
+          : pathname === '/account'
+            ? 'nav.account'
+            : (page?.key ?? pages[0].key),
       )
   // Selecting a word (#/words/12) must not scroll or move focus, only a change of section does.
   const section = cfg ? `practice/${cfg.mode}` : pathname.split('/')[1] || 'home'
@@ -120,7 +126,7 @@ export default function Shell() {
         </div>
         <nav id="sidebar-nav" aria-label={t('nav.main')}>
           <ul className="side-list" aria-label={t('nav.pages')}>
-            {PAGES.map(({ to, end, icon, key }) => (
+            {pages.map(({ to, end, icon, key }) => (
               <li key={to}>
                 <NavLink to={to} end={end} className="side-item" title={collapsed ? t(key) : undefined}>
                   <Icon name={icon} size={20} />
@@ -129,51 +135,85 @@ export default function Shell() {
               </li>
             ))}
           </ul>
-          <h2 className="side-h">{t('nav.practice')}</h2>
-          <ul className="side-list" aria-label={t('nav.practice')}>
-            {PRACTICE.map(({ mode, icon, color }) => (
-              <li key={mode}>
-                <NavLink
-                  to={`/practice/${mode}`}
-                  className="side-item"
-                  title={collapsed ? t(`practice.${mode}.title`) : undefined}
-                >
-                  <span className={'cell-icon sm ' + color}>
-                    <Icon name={icon} size={15} />
-                  </span>
-                  <span className="side-label">{t(`practice.${mode}.title`)}</span>
-                </NavLink>
-              </li>
-            ))}
-          </ul>
+          {role === 'student' && (
+            <>
+              <h2 className="side-h">{t('nav.practice')}</h2>
+              <ul className="side-list" aria-label={t('nav.practice')}>
+                {PRACTICE.map(({ mode, icon, color }) => (
+                  <li key={mode}>
+                    <NavLink
+                      to={`/practice/${mode}`}
+                      className="side-item"
+                      title={collapsed ? t(`practice.${mode}.title`) : undefined}
+                    >
+                      <span className={'cell-icon sm ' + color}>
+                        <Icon name={icon} size={15} />
+                      </span>
+                      <span className="side-label">{t(`practice.${mode}.title`)}</span>
+                    </NavLink>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
         </nav>
-        <div className="side-progress">
-          <div className="between">
-            <span>{t('nav.learned')}</span>
-            <b>{t('nav.learnedOf', { learned: stats.learned, total: stats.total })}</b>
+        {role === 'student' && (
+          <div className="side-progress">
+            <div className="between">
+              <span>{t('nav.learned')}</span>
+              <b>{t('nav.learnedOf', { learned: stats.learned, total: stats.total })}</b>
+            </div>
+            <div
+              className="mini-bar"
+              role="progressbar"
+              aria-label={t('nav.wordsLearned')}
+              aria-valuemin={0}
+              aria-valuemax={stats.total}
+              aria-valuenow={stats.learned}
+            >
+              <i style={{ width: `${pct}%` }} />
+            </div>
+            <p className="small-note muted">{t('nav.summary', { count: stats.streak, due: stats.due })}</p>
           </div>
-          <div
-            className="mini-bar"
-            role="progressbar"
-            aria-label={t('nav.wordsLearned')}
-            aria-valuemin={0}
-            aria-valuemax={stats.total}
-            aria-valuenow={stats.learned}
-          >
-            <i style={{ width: `${pct}%` }} />
-          </div>
-          <p className="small-note muted">{t('nav.summary', { count: stats.streak, due: stats.due })}</p>
-        </div>
+        )}
       </aside>
 
       <main id="main" ref={mainRef} className={'main' + (inSession ? ' in-session' : '')} tabIndex={-1}>
-        <h1 className={inSession ? 'sr-only' : 'page-title'}>{title}</h1>
+        {inSession ? (
+          <h1 className="sr-only">{title}</h1>
+        ) : (
+          <div className="page-head">
+            <h1 className="page-title">{title}</h1>
+            <div className="user-bar">
+              <NavLink to="/account" className="user-name" title={t('nav.account')}>
+                <Icon name="user" size={18} />
+                <span>{userName}</span>
+              </NavLink>
+              <NavLink
+                to="/settings"
+                className="btn small icon-only"
+                aria-label={t('nav.settings')}
+                title={t('nav.settings')}
+              >
+                <Icon name="gear" size={20} />
+              </NavLink>
+              <button
+                className="btn small signout"
+                onClick={() => void supabase?.auth.signOut()}
+                title={t('cloud.signOut')}
+              >
+                <Icon name="logout" size={18} />
+                <span className="signout-text">{t('cloud.signOut')}</span>
+              </button>
+            </div>
+          </div>
+        )}
         <Outlet />
       </main>
 
       {!inSession && (
         <nav className="tabbar" aria-label={t('nav.sections')}>
-          {PAGES.map(({ to, end, icon, key }) => (
+          {pages.map(({ to, end, icon, key }) => (
             <NavLink key={to} to={to} end={end}>
               <Icon name={icon} size={26} />
               <span>{t(key)}</span>

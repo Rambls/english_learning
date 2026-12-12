@@ -1,21 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { MAX_ASSIGNED, decodeAssignment, encodeAssignment, resolveWords, toAssignment } from './assignment'
+import { MAX_ASSIGNED, resolveWords, toAssignment } from './assignment'
 
-const sample = { words: ['Tall', 'Pay a visit'], note: 'До п’ятниці!' }
-
-describe('assignment code', () => {
-  it('round-trips words and a note with non-Latin characters', () => {
-    const code = encodeAssignment(sample)
-    expect(code).toMatch(/^[A-Za-z0-9_-]+$/)
-    expect(decodeAssignment(code)).toEqual(sample)
-  })
-  it('accepts a whole link', () => {
-    expect(decodeAssignment(`http://x.test/app#/assignment/${encodeAssignment(sample)}`)).toEqual(sample)
-  })
-  it('rejects junk', () => {
-    for (const bad of ['', 'hello world', '!!!!!!!!!!', 'aGVsbG8gd29ybGQ'])
-      expect(decodeAssignment(bad)).toBeNull()
-  })
+describe('toAssignment', () => {
   it('limits the number of words and drops repeats and non-strings', () => {
     const a = toAssignment({ words: ['a', 'A', 5, '', 'b', 'c', 'd', 'e', 'f'], note: 7 })
     expect(a?.words).toHaveLength(MAX_ASSIGNED)

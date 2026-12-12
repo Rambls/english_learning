@@ -57,14 +57,6 @@ export async function renameMe(userId: string, name: string): Promise<void> {
   unwrap(await db().from('profiles').update({ name }).eq('id', userId))
 }
 
-export async function joinTeacher(code: string): Promise<void> {
-  unwrap(await db().rpc('join_teacher', { code }))
-}
-
-export async function unlink(teacherId: string, studentId: string): Promise<void> {
-  unwrap(await db().from('teacher_students').delete().match({ teacher_id: teacherId, student_id: studentId }))
-}
-
 export interface CloudAssignment {
   id: string
   teacher_id: string
@@ -101,6 +93,33 @@ export async function fetchAssignments(): Promise<CloudAssignment[]> {
 
 export async function sendAssignment(studentId: string, words: string[], note: string): Promise<void> {
   unwrap(await db().from('assignments').insert({ student_id: studentId, words, note }))
+}
+
+export async function deleteAssignment(id: string): Promise<void> {
+  unwrap(await db().from('assignments').delete().eq('id', id))
+}
+
+export interface AdminUser {
+  user_id: string
+  user_email: string
+  user_name: string
+  user_role: 'teacher' | 'student'
+  user_is_admin: boolean
+  teacher_id: string | null
+  last_sign_in: string | null
+}
+
+/** Administrator only: the database refuses these calls for everyone else. */
+export async function adminListUsers(): Promise<AdminUser[]> {
+  return unwrap(await db().rpc('admin_list_users')) as AdminUser[]
+}
+
+export async function adminSetTeacher(userId: string): Promise<void> {
+  unwrap(await db().rpc('admin_set_teacher', { target: userId }))
+}
+
+export async function adminSetStudent(userId: string): Promise<void> {
+  unwrap(await db().rpc('admin_set_student', { target: userId }))
 }
 
 export async function saveResult(

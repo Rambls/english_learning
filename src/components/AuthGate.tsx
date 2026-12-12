@@ -2,7 +2,8 @@ import { useEffect, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { cloudEnabled, supabase } from '../cloud/client'
 import { clearWordCache, loadCatalog } from '../cloud/words'
-import { SignIn } from './Account'
+import { ProfileContext, loadProfile, type Me } from '../cloud/role'
+import LoginPage from './LoginPage'
 
 /** Nothing of the app is shown without a signed-in user and the words loaded from the database. */
 export default function AuthGate({ children }: { children: ReactNode }) {
@@ -21,33 +22,40 @@ export default function AuthGate({ children }: { children: ReactNode }) {
 
   if (!cloudEnabled) return <Screen>{t('gate.notConfigured')}</Screen>
   if (userId === undefined) return <Screen>{t('gate.loading')}</Screen>
-  if (userId === null) {
-    return (
-      <main className="gate">
-        <h1>{t('app.brand')}</h1>
-        <SignIn />
-      </main>
-    )
-  }
-  return <Catalog key={userId}>{children}</Catalog>
+  if (userId === null) return <LoginPage />
+  return (
+    <Catalog key={userId} userId={userId}>
+      {children}
+    </Catalog>
+  )
 }
 
-function Catalog({ children }: { children: ReactNode }) {
+function Catalog({ userId, children }: { userId: string; children: ReactNode }) {
   const { t } = useTranslation()
   const [status, setStatus] = useState<'loading' | 'ok' | 'empty' | 'error'>('loading')
   const [attempt, setAttempt] = useState(0)
+  const [me, setMe] = useState<Me>({ role: 'student', name: '', admin: false })
 
   useEffect(() => {
     let cancelled = false
-    loadCatalog()
-      .then((result) => !cancelled && setStatus(result))
+    Promise.all([loadCatalog(), loadProfile(userId)])
+      .then(([result, loaded]) => {
+        if (cancelled) return
+        setMe(loaded)
+        setStatus(result)
+      })
       .catch(() => !cancelled && setStatus('error'))
     return () => {
       cancelled = true
     }
-  }, [attempt])
+  }, [attempt, userId])
 
-  if (status === 'ok') return children
+  if (status === 'ok')
+    return (
+      <ProfileContext.Provider value={{ ...me, setName: (name) => setMe((m) => ({ ...m, name })) }}>
+        {children}
+      </ProfileContext.Provider>
+    )
   if (status === 'loading') return <Screen>{t('gate.loading')}</Screen>
   return (
     <Screen>

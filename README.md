@@ -60,56 +60,25 @@ progress    { cards: { [wordIndex]: { b: box 0-5, d: nextReviewTs, w: mistakes }
               log: { "YYYY-MM-DD": answers }, mem: { [wordIndex]: "association" }, set: { …settings } }
 ```
 
-## Import words from a Google Sheet
+## Roles: teacher and student
 
-Settings → **Word list**: paste the sheet link, press _Check sheet_, review the preview, then import.
+Every account is a **student** by default. There is one teacher, linked to one student. Set the pair once, after both
+have signed in, in Supabase → SQL Editor:
 
-- The sheet must be shared as "Anyone with the link can view". Only `docs.google.com/spreadsheets` links are accepted.
-- Columns are found by header name: `English`, one or more translation columns (e.g. `Український переклад`, `Polish`, `uk`),
-  optional `IPA`, `Definition`, `Example(s)` (separate examples with `|` or a new line), `Note`, `Learned`.
-- Built-in words keep their position (saved progress is stored by index). New words are appended, changed translations
-  are stored as overrides. Re-importing the same sheet changes nothing. Rows without English text or without any
-  translation are skipped and reported.
-- Imported words live in the browser (`localStorage`, key `vocab-words-v1`). Words without a dictionary entry still work in
-  every exercise except fill-in-the-blank, which needs an example sentence.
+```sql
+select public.setup_pair('teacher@example.com', 'student@example.com');
+```
 
-Code: `src/domain/sheet.ts` (link, CSV, table, download), `src/domain/wordlist.ts` (import plan),
-`src/customWords.ts` (storage), `src/components/WordListImport.tsx` (UI).
-`scripts/import_xlsx.py` still rebuilds the built-in `words.json` from an `.xlsx` file.
+Do not commit real email addresses. Roles and links cannot be changed from the app.
 
-## Sync progress back to the sheet
+- **Teacher:** sees the student's progress and difficult words, assigns up to five words, sees results, deletes assignments.
+- **Student:** sees the assigned words on Home automatically and practises them; results are sent back.
 
-A browser cannot write to a Google Sheet on its own (even a public one is read-only without sign-in), so write-back
-goes through a small **Google Apps Script** that the sheet owner adds to the sheet. Settings → **Sync back to the sheet**
-shows the script, the setup steps and a token generator.
+Code: `src/components/TeacherDashboard.tsx`, `Teacher.tsx` (assigning), `AssignmentCard.tsx`, `src/cloud/role.ts`.
 
-1. Sheet → Extensions → Apps Script → paste `src/lib/apps-script/Code.gs`.
-2. Script properties → `SYNC_TOKEN` = the token generated in the app.
-3. Deploy → New deployment → Web app → Execute as **Me**, access **Anyone**.
-4. Paste the web app address and the same token into the app, press _Test connection_, then _Send progress_.
-
-What it does: for every word the app sends `{ en, learning, learned }`; the script matches rows by the `English` column
-(case-insensitive) and updates only the `Learning` / `Learned` columns. It never adds, deletes or reorders rows;
-words missing from the sheet are reported, not created. Learned = box ≥ 3, Learning = started but not learned.
-
-Security: anyone who has the web app address **and** the token can change those two columns. The token and address are
-stored in this browser's `localStorage`. Do not share them; regenerate the token (and update `SYNC_TOKEN`) if it leaks.
-Only `script.google.com` addresses are accepted, and requests carry no cookies.
-
-No setup needed as a fallback: _Copy as table_ (paste into the sheet) or _Download CSV_.
-
-Code: `src/domain/sync.ts` (payload, client, errors), `src/lib/apps-script/Code.gs` (the script; its pure logic is unit-tested),
-`src/components/SyncBack.tsx` (UI), `src/syncSettings.ts` (saved address/token).
-
-## Teacher assignments
-
-`#/teacher`: a teacher picks up to five words and gets a code (or link). The student pastes the code on the Home screen,
-accepts it, and practises exactly those words in any exercise. "Copy result for teacher" produces a short text report.
-There is no server and no sign-in: the code itself contains the words (by English text) and an optional note.
-A link only works for someone who can open the same address; the code works in any copy of the app.
-
-Code: `src/domain/assignment.ts`, `src/assignmentStore.ts`, `src/components/Teacher.tsx`, `AssignmentCard.tsx`,
-`AssignmentAccept.tsx`.
+**Owner / administrator.** A flag on top of the role. Grant it once, after that account has signed in
+(SQL Editor): `select public.make_admin('owner@example.com');`. The owner gets a **Users** page: all accounts,
+and buttons to choose the teacher and the student, so `setup_pair` is only needed without the UI.
 
 ## Server: accounts, sync and assignments (Supabase)
 

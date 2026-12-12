@@ -5,8 +5,7 @@ import { LOCALES } from '../locales/index'
 import { TRANSLATION_LANGS } from '../domain/words'
 import { directionLabel, languageName } from '../lib/intl'
 import Icon from './Icon'
-import WordListImport from './WordListImport'
-import SyncBack from './SyncBack'
+import { useRole } from '../cloud/role'
 import type { Dir, LocaleCode } from '../types'
 
 interface SegProps<T extends string | number> {
@@ -68,6 +67,8 @@ export default function Settings() {
   const { t, i18n } = useTranslation()
   const { state, setSet, importData, reset } = useApp()
   const s = state.set
+  // a teacher does not practise: only language and reading options apply
+  const student = useRole() === 'student'
   const file = useRef<HTMLInputElement>(null)
 
   const exportData = () => {
@@ -123,48 +124,48 @@ export default function Settings() {
         </div>
       </section>
 
-      <WordListImport />
-
-      <section aria-labelledby="h-study">
-        <h2 id="h-study" className="group-h">
-          {t('settings.learning')}
-        </h2>
-        <div className="group">
-          <Seg
-            label={t('settings.direction')}
-            value={s.dir}
-            onChange={(dir) => setSet({ dir })}
-            options={dirOptions('en', 'native')}
-          />
-          <Seg
-            label={t('settings.write')}
-            value={s.writeDir}
-            onChange={(writeDir) => setSet({ writeDir })}
-            options={dirOptions('native', 'en')}
-          />
-          <Seg
-            label={t('settings.size')}
-            value={s.size}
-            onChange={(size) => setSet({ size })}
-            options={[
-              [10, '10'],
-              [20, '20'],
-              [30, '30'],
-            ]}
-          />
-          <Seg
-            label={t('settings.goal')}
-            value={s.goal}
-            onChange={(goal) => setSet({ goal })}
-            options={[
-              [10, '10'],
-              [20, '20'],
-              [50, '50'],
-            ]}
-          />
-          <Toggle label={t('settings.auto')} checked={s.auto} onChange={(auto) => setSet({ auto })} />
-        </div>
-      </section>
+      {student && (
+        <section aria-labelledby="h-study">
+          <h2 id="h-study" className="group-h">
+            {t('settings.learning')}
+          </h2>
+          <div className="group">
+            <Seg
+              label={t('settings.direction')}
+              value={s.dir}
+              onChange={(dir) => setSet({ dir })}
+              options={dirOptions('en', 'native')}
+            />
+            <Seg
+              label={t('settings.write')}
+              value={s.writeDir}
+              onChange={(writeDir) => setSet({ writeDir })}
+              options={dirOptions('native', 'en')}
+            />
+            <Seg
+              label={t('settings.size')}
+              value={s.size}
+              onChange={(size) => setSet({ size })}
+              options={[
+                [10, '10'],
+                [20, '20'],
+                [30, '30'],
+              ]}
+            />
+            <Seg
+              label={t('settings.goal')}
+              value={s.goal}
+              onChange={(goal) => setSet({ goal })}
+              options={[
+                [10, '10'],
+                [20, '20'],
+                [50, '50'],
+              ]}
+            />
+            <Toggle label={t('settings.auto')} checked={s.auto} onChange={(auto) => setSet({ auto })} />
+          </div>
+        </section>
+      )}
 
       <section aria-labelledby="h-a11y">
         <h2 id="h-a11y" className="group-h">
@@ -198,42 +199,42 @@ export default function Settings() {
         </div>
       </section>
 
-      <section aria-labelledby="h-data" className="span2">
-        <h2 id="h-data" className="group-h">
-          {t('settings.progress')}
-        </h2>
-        <div className="group">
-          <button className="cell cell-btn" onClick={exportData}>
-            <span className="cell-label link-t">
-              <Icon name="download" size={18} /> {t('settings.export')}
-            </span>
-          </button>
-          <button className="cell cell-btn" onClick={() => file.current?.click()}>
-            <span className="cell-label link-t">
-              <Icon name="upload" size={18} /> {t('settings.import')}
-            </span>
-          </button>
-          <button
-            className="cell cell-btn"
-            onClick={() => {
-              if (confirm(t('settings.confirmReset'))) reset()
-            }}
-          >
-            <span className="cell-label danger-t">{t('settings.reset')}</span>
-          </button>
-        </div>
-        <input
-          ref={file}
-          type="file"
-          accept="application/json"
-          hidden
-          onChange={onImport}
-          aria-label={t('settings.fileAria')}
-        />
-        <p className="group-f">{t('settings.storedNote')}</p>
-      </section>
-
-      <SyncBack />
+      {student && (
+        <section aria-labelledby="h-data" className="span2">
+          <h2 id="h-data" className="group-h">
+            {t('settings.progress')}
+          </h2>
+          <div className="group">
+            <button className="cell cell-btn" onClick={exportData}>
+              <span className="cell-label link-t">
+                <Icon name="download" size={18} /> {t('settings.export')}
+              </span>
+            </button>
+            <button className="cell cell-btn" onClick={() => file.current?.click()}>
+              <span className="cell-label link-t">
+                <Icon name="upload" size={18} /> {t('settings.import')}
+              </span>
+            </button>
+            <button
+              className="cell cell-btn"
+              onClick={() => {
+                if (confirm(t('settings.confirmReset'))) reset()
+              }}
+            >
+              <span className="cell-label danger-t">{t('settings.reset')}</span>
+            </button>
+          </div>
+          <input
+            ref={file}
+            type="file"
+            accept="application/json"
+            hidden
+            onChange={onImport}
+            aria-label={t('settings.fileAria')}
+          />
+          <p className="group-f">{t('settings.storedNote')}</p>
+        </section>
+      )}
     </div>
   )
 }

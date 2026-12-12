@@ -29,28 +29,6 @@ export function toAssignment(raw: unknown): Assignment | null {
   }
 }
 
-/** URL-safe code (base64 of UTF-8 JSON) that the teacher sends to the student. */
-export function encodeAssignment(a: Assignment): string {
-  const bytes = new TextEncoder().encode(JSON.stringify({ words: a.words, note: a.note }))
-  return btoa(String.fromCharCode(...bytes))
-    .replace(/\+/g, '-')
-    .replace(/\//g, '_')
-    .replace(/=+$/, '')
-}
-
-/** Accepts a bare code or a whole link ending in #/assignment/<code>. */
-export function decodeAssignment(input: string): Assignment | null {
-  const code = input.trim().split('#/assignment/').pop() ?? ''
-  if (!/^[A-Za-z0-9_-]{8,4000}$/.test(code)) return null
-  try {
-    const binary = atob(code.replace(/-/g, '+').replace(/_/g, '/'))
-    const bytes = Uint8Array.from(binary, (c) => c.charCodeAt(0))
-    return toAssignment(JSON.parse(new TextDecoder().decode(bytes)))
-  } catch {
-    return null
-  }
-}
-
 /** Finds the assigned words in the local list; words the student does not have are returned as `missing`. */
 export function resolveWords(list: readonly Word[], names: readonly string[]) {
   const index = new Map(list.map((w, i) => [keyOf(w.en), i]))

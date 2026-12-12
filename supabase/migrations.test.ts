@@ -28,14 +28,16 @@ beforeAll(async () => {
   await db.exec(`
     create role anon; create role authenticated;
     create schema auth;
-    create table auth.users (id uuid primary key, raw_user_meta_data jsonb);
+    create table auth.users (id uuid primary key, raw_user_meta_data jsonb, email text,
+      created_at timestamptz default now(), last_sign_in_at timestamptz);
     create function auth.uid() returns uuid language sql stable as
       $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
     grant usage on schema auth, public to anon, authenticated;
   `)
   for (const file of migrations) await db.exec(readFileSync(new URL(file, DIR), 'utf8'))
-  await db.exec(`insert into auth.users values
-    ('${TEACHER}', '{"name":"Olena"}'), ('${STUDENT}', '{"name":"Vlad"}'), ('${STRANGER}', '{"full_name":"Google User"}')`)
+  await db.exec(`insert into auth.users (id, raw_user_meta_data, email) values
+    ('${TEACHER}', '{"name":"Olena"}', 'teacher@x.test'), ('${STUDENT}', '{"name":"Vlad"}', 'student@x.test'),
+    ('${STRANGER}', '{"full_name":"Google User"}', 'other@x.test')`)
   await as(STUDENT, `insert into progress (word, box, due) values ('tall', 3, 1)`)
 }, 60_000)
 
@@ -86,30 +88,53 @@ describe('database access rules', () => {
     }
   })
 
-  it('hides a student from everyone until the student joins', async () => {
-    expect(await as(TEACHER, 'select * from progress')).toEqual([])
-    await expect(
-      as(TEACHER, `insert into assignments (student_id, words) values ('${STUDENT}', '{tall}')`),
-    ).rejects.toThrow(/row-level security/)
+  it('gives everyone the student role and lets nobody change it from the app', async () => {
+    expect(await as(TEACHER, 'select role from profiles')).toEqual([{ role: 'student' }])
+    await expect(as(TEACHER, `update profiles set role = 'teacher'`)).rejects.toThrow(/permission denied/)
+    await expect(as(TEACHER, `select setup_pair('teacher@x.test', 'student@x.test')`)).rejects.toThrow(
+      /permission denied/,
+    )
+    await expect(as(TEACHER, `select join_teacher('x')`)).rejects.toThrow(/permission denied/)
     await expect(
       as(TEACHER, `insert into teacher_students values ('${TEACHER}', '${STUDENT}')`),
     ).rejects.toThrow(/permission denied/)
   })
 
-  it('lets the student join by code, then the teacher reads progress and assigns words', async () => {
-    const [{ invite_code }] = await as<{ invite_code: string }>(TEACHER, 'select invite_code from profiles')
-    await as(STUDENT, `select join_teacher('${invite_code.toUpperCase()}')`)
+  it('hides the student until the pair is set up', async () => {
+    expect(await as(TEACHER, 'select * from progress')).toEqual([])
+    await expect(
+      as(TEACHER, `insert into assignments (student_id, words) values ('${STUDENT}', '{tall}')`),
+    ).rejects.toThrow(/row-level security/)
+  })
+
+  it('sets up one teacher and one student as administrator', async () => {
+    await expect(db.query(`select setup_pair('nobody@x.test', 'student@x.test')`)).rejects.toThrow(
+      /not signed in/,
+    )
+    await db.query(`select setup_pair('TEACHER@x.test', 'student@x.test')`)
+    expect(await as(TEACHER, `select role from profiles where id = '${TEACHER}'`)).toEqual([
+      { role: 'teacher' },
+    ])
+    expect(await as(STUDENT, `select role from profiles where id = '${STUDENT}'`)).toEqual([
+      { role: 'student' },
+    ])
+  })
+
+  it('lets the teacher read the student and assign words, and only the teacher', async () => {
     expect(await as(TEACHER, 'select word from progress')).toEqual([{ word: 'tall' }])
     await as(TEACHER, `insert into assignments (student_id, words) values ('${STUDENT}', '{tall,mess}')`)
     expect(await as(STUDENT, 'select words from assignments')).toEqual([{ words: ['tall', 'mess'] }])
+    await expect(
+      as(STUDENT, `insert into assignments (student_id, words) values ('${TEACHER}', '{tall}')`),
+    ).rejects.toThrow(/row-level security/)
+    await as(STUDENT, 'delete from assignments')
+    expect(await as(STUDENT, 'select count(*)::int n from assignments')).toEqual([{ n: 1 }])
+    await expect(as(STUDENT, 'delete from teacher_students')).rejects.toThrow(/permission denied/)
     expect(await as(STRANGER, 'select * from assignments')).toEqual([])
     expect(await as(STRANGER, 'select * from progress')).toEqual([])
   })
 
-  it('rejects a wrong or own invite code and more than five words', async () => {
-    await expect(as(STUDENT, `select join_teacher('nope')`)).rejects.toThrow(/unknown-code/)
-    const [{ invite_code }] = await as<{ invite_code: string }>(STRANGER, 'select invite_code from profiles')
-    await expect(as(STRANGER, `select join_teacher('${invite_code}')`)).rejects.toThrow(/own-code/)
+  it('rejects more than five words', async () => {
     await expect(
       as(TEACHER, `insert into assignments (student_id, words) values ('${STUDENT}', '{a,b,c,d,e,f}')`),
     ).rejects.toThrow(/check constraint/)
@@ -132,9 +157,40 @@ describe('database access rules', () => {
     expect(await as(TEACHER, 'select word, ok from assignment_results')).toEqual([{ word: 'tall', ok: 1 }])
     expect(await as(STRANGER, 'select * from assignment_results')).toEqual([])
   })
+})
 
-  it('stops the teacher from reading progress after the student leaves', async () => {
-    await as(STUDENT, 'delete from teacher_students')
-    expect(await as(TEACHER, 'select * from progress')).toEqual([])
+describe('administrator', () => {
+  const roles = () =>
+    db
+      .query<{ name: string; role: string }>(`select name, role from profiles order by name`)
+      .then((r) => Object.fromEntries(r.rows.map((x) => [x.name, x.role])))
+
+  it('cannot be granted or used by ordinary accounts', async () => {
+    await expect(as(STRANGER, `select make_admin('other@x.test')`)).rejects.toThrow(/permission denied/)
+    await expect(as(STRANGER, `update profiles set is_admin = true`)).rejects.toThrow(/permission denied/)
+    await expect(as(STRANGER, 'select * from admin_list_users()')).rejects.toThrow(/not-admin/)
+    await expect(as(STRANGER, `select admin_set_teacher('${STRANGER}')`)).rejects.toThrow(/not-admin/)
+    await expect(as(TEACHER, `select admin_set_student('${STRANGER}')`)).rejects.toThrow(/not-admin/)
+    await expect(as(null, 'select * from admin_list_users()')).rejects.toThrow(/permission denied/)
+  })
+
+  it('lists every account with its email', async () => {
+    await db.query(`select make_admin('OTHER@x.test')`)
+    const rows = await as<{ user_email: string }>(STRANGER, 'select user_email from admin_list_users()')
+    expect(rows.map((r) => r.user_email).sort()).toEqual(['other@x.test', 'student@x.test', 'teacher@x.test'])
+  })
+
+  it('moves the teacher role and keeps the linked student', async () => {
+    await as(STRANGER, `select admin_set_teacher('${STRANGER}')`)
+    expect(await roles()).toEqual({ 'Google User': 'teacher', Olena: 'student', Vlad: 'student' })
+    expect(await as(STRANGER, 'select word from progress')).toEqual([{ word: 'tall' }])
+    expect(await as(TEACHER, 'select word from progress')).toEqual([])
+  })
+
+  it('replaces the student of the teacher', async () => {
+    await expect(as(STRANGER, `select admin_set_student('${STRANGER}')`)).rejects.toThrow(/not-a-student/)
+    await as(STRANGER, `select admin_set_student('${TEACHER}')`)
+    const links = await db.query('select teacher_id, student_id from teacher_students')
+    expect(links.rows).toEqual([{ teacher_id: STRANGER, student_id: TEACHER }])
   })
 })

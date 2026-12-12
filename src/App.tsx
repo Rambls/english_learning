@@ -6,9 +6,11 @@ import List from './components/List'
 import Settings from './components/Settings'
 import Session from './components/Session'
 import Teacher from './components/Teacher'
+import TeacherDashboard from './components/TeacherDashboard'
+import { useProfile } from './cloud/role'
 import Account from './components/Account'
+import AdminUsers from './components/AdminUsers'
 import { saveResult } from './cloud/api'
-import AssignmentAccept from './components/AssignmentAccept'
 import { WORDS } from './domain/words'
 import { resolveWords } from './domain/assignment'
 import { loadAssignment, recordAssignmentAnswer } from './assignmentStore'
@@ -46,28 +48,32 @@ function PracticePage() {
 }
 
 /**
- * Routes use the hash (#/words/12) so the app also works when opened as a plain file.
- *   /                 home
- *   /words            word list
- *   /words/:id        word list with word `id` selected
- *   /settings         settings
- *   /teacher          teacher picks words for a student
- *   /account          sign in, sync, teachers and students
- *   /assignment/:code student opens a teacher's assignment
- *   /practice/:mode   cards | quiz | write | cloze
+ * Routes use the hash (#/words/12). Which pages exist depends on the role.
+ * Student: /, /words, /words/:id, /practice/:mode, /settings, /account
+ * Teacher: / (the student), /assign, /settings, /account
+ * Admin (a flag on either role): additionally /users
  */
 export default function App() {
+  const { role, admin } = useProfile()
   return (
     <Routes>
       <Route element={<Shell />}>
-        <Route index element={<Home />} />
-        <Route path="words" element={<List />} />
-        <Route path="words/:id" element={<List />} />
+        {role === 'teacher' ? (
+          <>
+            <Route index element={<TeacherDashboard />} />
+            <Route path="assign" element={<Teacher />} />
+          </>
+        ) : (
+          <>
+            <Route index element={<Home />} />
+            <Route path="words" element={<List />} />
+            <Route path="words/:id" element={<List />} />
+            <Route path="practice/:mode" element={<PracticePage />} />
+          </>
+        )}
+        {admin && <Route path="users" element={<AdminUsers />} />}
         <Route path="settings" element={<Settings />} />
-        <Route path="teacher" element={<Teacher />} />
         <Route path="account" element={<Account />} />
-        <Route path="assignment/:code" element={<AssignmentAccept />} />
-        <Route path="practice/:mode" element={<PracticePage />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>
     </Routes>
