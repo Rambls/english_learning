@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import words from '../data/words.json'
+import words from '../../supabase/seed/words.json'
 import { CLOZE, CLOZE_POOL, clozesFor } from './cloze'
 
 const indexOf = (en: string) => words.findIndex((w) => w.en === en)

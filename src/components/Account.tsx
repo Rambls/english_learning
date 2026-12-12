@@ -13,7 +13,7 @@ export default function Account() {
   return user ? <SignedIn userId={user.id} email={user.email} /> : <SignIn />
 }
 
-function SignIn() {
+export function SignIn() {
   const { t } = useTranslation()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')

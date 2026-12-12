@@ -62,5 +62,12 @@ export function clozesFor(i: number): ClozeVariant[] {
   return out
 }
 
-export const CLOZE = WORDS.map((_, i) => clozesFor(i))
-export const CLOZE_POOL = CLOZE.map((c, i) => (c.length ? i : -1)).filter((i) => i >= 0)
+export const CLOZE: ClozeVariant[][] = []
+/** Words that have at least one fill-in-the-blank exercise. */
+export const CLOZE_POOL: number[] = []
+
+/** Call after the word list changes. Both arrays are filled in place. */
+export function rebuildCloze(): void {
+  CLOZE.splice(0, CLOZE.length, ...WORDS.map((_, i) => clozesFor(i)))
+  CLOZE_POOL.splice(0, CLOZE_POOL.length, ...CLOZE.flatMap((c, i) => (c.length ? [i] : [])))
+}

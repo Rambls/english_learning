@@ -345,5 +345,12 @@
     "google": "Continue with Google",
     "or": "or use email",
     "googleNeedsSite": "Google sign-in works on the website, not in a file opened from disk."
+  },
+  "gate": {
+    "loading": "Loading…",
+    "noWords": "The database has no words yet. Apply the database migrations, then try again.",
+    "loadFailed": "Could not load your words. Check your internet connection.",
+    "retry": "Try again",
+    "notConfigured": "This copy of the app is not connected to a server."
   }
 }

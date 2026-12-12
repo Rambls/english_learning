@@ -40,6 +40,12 @@ export default tseslint.config(
       ],
     },
   },
+  {
+    // The word catalog must come from the database: never bundle the seed files into the app.
+    files: ['src/**/*.{ts,tsx}'],
+    ignores: ['src/**/*.test.ts'],
+    rules: { 'no-restricted-imports': ['error', { patterns: ['**/supabase/seed/*'] }] },
+  },
   { files: ['*.config.{js,ts}', '**/*.test.ts'], languageOptions: { globals: { ...globals.node } } },
   prettier,
 )

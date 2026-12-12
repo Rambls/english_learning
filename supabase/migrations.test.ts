@@ -47,6 +47,21 @@ describe('migration files', () => {
   })
 })
 
+describe('word catalog', () => {
+  it('contains the seed words with fixed positions', async () => {
+    const rows = await as<{ n: number; max: number }>(
+      STUDENT,
+      'select count(*)::int n, max(position)::int max from words',
+    )
+    expect(rows).toEqual([{ n: 204, max: 203 }])
+  })
+  it('is readable only when signed in, and never writable from the app', async () => {
+    await expect(as(null, 'select * from words')).rejects.toThrow(/permission denied/)
+    await expect(as(STUDENT, `update words set en = 'x'`)).rejects.toThrow(/permission denied/)
+    await expect(as(STUDENT, 'delete from words')).rejects.toThrow(/permission denied/)
+  })
+})
+
 describe('database access rules', () => {
   it('creates a profile with an invite code for each account', async () => {
     const [me] = await as<{ name: string; invite_code: string }>(TEACHER, 'select * from profiles')

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Rebuilds src/data/words.json from an Excel vocabulary file (standard library only).
+Rebuilds supabase/seed/words.json from an Excel vocabulary file (standard library only).
 
     python3 scripts/import_xlsx.py "English Vocabulary.xlsx"
 
@@ -8,7 +8,8 @@ Expected header row (first sheet):
     English | <translation column> [| <another translation column> ...] | Learning | Learned
 A translation column is recognised by its header name (see LANGS below). To support another
 language, add its header to LANGS and its code to src/locales if it should also be an
-interface language. The dictionary data (src/data/dict.json) is not touched.
+interface language. To change the words in the app, add a database migration.
+The dictionary data (supabase/seed/dict.json) is not touched.
 """
 import html
 import json
@@ -68,7 +69,7 @@ def main(path):
         if en and tr:
             words.append({"en": en, "tr": tr, "learned": learned_col is not None and r.get(learned_col) == "1"})
 
-    with open("src/data/words.json", "w", encoding="utf-8") as f:
+    with open("supabase/seed/words.json", "w", encoding="utf-8") as f:
         json.dump(words, f, ensure_ascii=False, indent=1)
         f.write("\n")
     print("Wrote %d words, languages: %s" % (len(words), ", ".join(sorted(set(langs.values())))))

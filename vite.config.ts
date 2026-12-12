@@ -6,5 +6,9 @@ import { viteSingleFile } from 'vite-plugin-singlefile'
 export default defineConfig({
   plugins: [react(), viteSingleFile()],
   base: './',
-  test: { environment: 'node', include: ['src/**/*.test.ts', 'supabase/**/*.test.ts'] },
+  test: {
+    environment: 'node',
+    include: ['src/**/*.test.ts', 'supabase/**/*.test.ts'],
+    setupFiles: ['test/setup.ts'],
+  },
 })

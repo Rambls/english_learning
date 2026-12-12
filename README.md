@@ -113,7 +113,9 @@ Code: `src/domain/assignment.ts`, `src/assignmentStore.ts`, `src/components/Teac
 
 ## Server: accounts, sync and assignments (Supabase)
 
-Optional. Without the two environment variables the app works fully on the device.
+Required: the app shows only a sign-in screen until a user is signed in, and the words are read from the
+`words` table. They are not part of the site build. To change the catalog, add a migration
+(the first data set is generated from `supabase/seed/`; append new words, never renumber `position`).
 
 **1. Project.** Create a free project at supabase.com, then create the tables with migrations (see below).
 

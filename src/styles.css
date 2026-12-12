@@ -1663,3 +1663,19 @@ a.btn {
   gap: 2px;
   font-size: 0.95rem;
 }
+
+/* Sign-in screen */
+.gate {
+  max-width: 26rem;
+  margin: 0 auto;
+  min-height: 100dvh;
+  display: grid;
+  align-content: center;
+  gap: 16px;
+  padding: 24px 16px;
+}
+.gate h1 {
+  margin: 0;
+  text-align: center;
+  font-size: 2rem;
+}
