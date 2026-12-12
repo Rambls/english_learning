@@ -1,0 +1,6 @@
+dist
+node_modules
+src/data
+package-lock.json
+supabase/config.jsonc
+src/lib/apps-script/Code.gs
