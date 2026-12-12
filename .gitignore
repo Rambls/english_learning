@@ -7,3 +7,4 @@ dist
 !.env.example
 supabase/.temp
 .claude
+client_secret*.json
