@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { cloudEnabled } from '../cloud/client'
+import { Button, TextInput } from '@mantine/core'
+import { cloudEnabled, supabase } from '../cloud/client'
 import { useCloud } from '../cloud/CloudProvider'
 import { fetchPeople, renameMe, type People } from '../cloud/api'
 import { useProfile } from '../cloud/role'
@@ -57,16 +58,15 @@ function SignedIn({ userId, email }: { userId: string; email: string }) {
           {t(`cloud.sync.${sync}`)}
         </p>
         <div className="code-form">
-          <input
-            className="input small"
+          <TextInput
             aria-label={t('cloud.name')}
             placeholder={t('cloud.name')}
             maxLength={60}
             value={name}
             onChange={(e) => setName(e.target.value)}
           />
-          <button
-            className="btn small"
+          <Button
+            variant="light"
             onClick={() => {
               setError('')
               renameMe(userId, name.trim())
@@ -77,8 +77,11 @@ function SignedIn({ userId, email }: { userId: string; email: string }) {
             }}
           >
             {t('info.save')}
-          </button>
+          </Button>
         </div>
+        <Button variant="default" onClick={() => void supabase?.auth.signOut()}>
+          {t('cloud.signOut')}
+        </Button>
       </section>
       <div role="alert">{error && <p className="bad-t">{error}</p>}</div>
     </div>

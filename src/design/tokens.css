@@ -1,0 +1,42 @@
+/*
+ * Design tokens: the one source of colours, type, shapes and motion. Light theme only.
+ * Look: near-white with violet, near-black ink, pill buttons, soft cards, glass for navigation, tight headings.
+ * See docs/design-system.md. Text colours keep at least 4.5:1 on their backgrounds.
+ */
+:root {
+  --ds-canvas: #fcfbff;
+  --ds-surface: #ffffff;
+  --ds-fill: #f0ecfa;
+  --ds-fill-strong: #e6e0f5;
+  --ds-hairline: #ebe6f7;
+  --ds-border: #a49fb3;
+  --ds-ink: #0d0d0d;
+  --ds-ink-soft: #52524e;
+  --ds-brand: #6d3fd1;
+  --ds-brand-strong: #4f2aa8;
+  --ds-brand-soft: #efe9fd;
+  --ds-hero: linear-gradient(135deg, #4f2aa8 0%, #6d3fd1 55%, #8b5fe0 100%);
+
+  --ds-radius-control: 12px;
+  --ds-radius-card: 20px;
+  --ds-radius-pill: 999px;
+
+  --ds-font: 'Geist Variable', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+  --ds-tracking-tight: -0.035em;
+  --ds-motion: 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  /* the app's older variable names now point at the tokens */
+  --bg: var(--ds-canvas);
+  --card: var(--ds-surface);
+  --label: var(--ds-ink);
+  --label2: var(--ds-ink-soft);
+  --sep: var(--ds-border);
+  --fill: var(--ds-fill);
+  --fill2: var(--ds-fill-strong);
+  --blue: var(--ds-brand);
+  --blue-soft: var(--ds-brand-soft);
+  --focus: var(--ds-brand);
+  --font: var(--ds-font);
+  --shadow: 0 6px 24px rgb(76 45 150 / 0.08), 0 0 0 1px var(--ds-hairline);
+  --blur: rgba(252, 251, 255, 0.9);
+}

@@ -8,7 +8,7 @@ import WordInfo from './WordInfo'
 import Icon from './Icon'
 import type { ItemProps } from '../types'
 
-export default function ClozeItem({ i, onResult, showInfo = true, onReveal }: ItemProps) {
+export default function ClozeItem({ i, onResult }: ItemProps) {
   const { t } = useTranslation()
   const { lang } = useApp()
   const w = WORDS[i]
@@ -26,9 +26,6 @@ export default function ClozeItem({ i, onResult, showInfo = true, onReveal }: It
   }, [])
 
   const finished = st === 'right' || st === 'shown'
-  useEffect(() => {
-    onReveal?.(finished)
-  }, [finished, onReveal])
   const submit = () => {
     if (finished) {
       onResult(st === 'right' && tries === 0)
@@ -91,7 +88,7 @@ export default function ClozeItem({ i, onResult, showInfo = true, onReveal }: It
             <Icon name={st === 'right' ? 'check' : 'eye'} size={18} />{' '}
             {st === 'right' ? t('write.correct') : t('write.answer')}: <b>{c.answer}</b>
           </p>
-          {showInfo && <WordInfo i={i} />}
+          <WordInfo i={i} />
           <button key="next" className="btn primary wide dock" onClick={submit} autoFocus>
             {t('write.next')} <kbd>{t('keys.enter')}</kbd>
           </button>

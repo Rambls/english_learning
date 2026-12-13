@@ -14,15 +14,12 @@
     "practice": "Practice",
     "collapse": "Collapse sidebar",
     "expand": "Expand sidebar",
-    "learned": "Learned",
-    "learnedOf": "{{learned}} of {{total}}",
-    "wordsLearned": "Words learned",
-    "summary_one": "{{count}} day streak · {{due}} due for review",
-    "summary_other": "{{count}} day streak · {{due}} due for review",
     "account": "Account",
     "student": "Students",
     "assign": "Assign words",
-    "users": "Users"
+    "users": "Users",
+    "design": "Design system",
+    "today": "Today"
   },
   "practice": {
     "cards": {
@@ -61,9 +58,6 @@
     "learned": "Learned"
   },
   "home": {
-    "progress": "Your progress",
-    "ringLabel": "Learned {{learned}} of {{total}}",
-    "ringOf": "of {{total}}",
     "streak_one": "day streak",
     "streak_other": "day streak",
     "due": "due for review",
@@ -76,7 +70,25 @@
     "today": "Today's session",
     "start": "Start today's session",
     "plan": "To review: {{review}} · New: {{fresh}}",
-    "allDone": "Nothing is due. You can still practise."
+    "allDone": "Nothing is due. You can still practise.",
+    "startHomework": "Start the assignment",
+    "continueHomework": "Continue the assignment",
+    "usual": "Usual review",
+    "waiting_one": "word waiting for you",
+    "waiting_other": "words waiting for you",
+    "toFinish_one": "word left in your assignment",
+    "toFinish_other": "words left in your assignment",
+    "anyway": "Practise anyway",
+    "calendar": "Practised on {{done}} of the last {{total}} days",
+    "hello": "Hi, {{name}}",
+    "headline": "Little by little, word by word.",
+    "fromTeacher": "From your teacher",
+    "percent": "{{pct}}% complete",
+    "viewAll": "View all",
+    "nextWords": "Up next",
+    "toRepeat": "Review",
+    "newWord": "New",
+    "blank": "Blanks"
   },
   "session": {
     "complete": "Session complete",
@@ -88,13 +100,6 @@
     "counter": "{{shown}} of {{total}}",
     "progress": "Session progress",
     "reinforce": "New word — once more to reinforce",
-    "sideLabel": "Session details",
-    "details": "Word details",
-    "detailsEmpty": "Answer the card to see pronunciation, definition and examples here.",
-    "thisSession": "This session",
-    "correctFirst": "Correct first try",
-    "toRevisit": "To revisit",
-    "remaining": "Remaining",
     "keyboard": "Keyboard",
     "mistakes": "Words to work on",
     "repeatMissed_one": "Repeat {{count}} word",
@@ -105,8 +110,10 @@
     "flip": "Flip",
     "stillLearning": "Still learning",
     "know": "I know it",
-    "keysHelp": "Keys: {{space}} flips, ← / → answers, S pronounces",
-    "swipeHelp": "Swipe right if you know it, left if you are still learning."
+    "swipeHelp": "Swipe right if you know it, left if you are still learning.",
+    "backIn_one": "back in {{count}} day",
+    "backIn_other": "back in {{count}} days",
+    "backSession": "again this session"
   },
   "quiz": {
     "known": "You already know this word — write it yourself",
@@ -317,5 +324,51 @@
   "empty": {
     "chooseStudent": "Choose a student",
     "noMatches": "No words match your search"
+  },
+  "students": {
+    "none": "No students match."
+  },
+  "design": {
+    "colors": "Colours",
+    "type": "Typography",
+    "actions": "Buttons and marks",
+    "forms": "Forms",
+    "hero": "Brand surface",
+    "sample": "Learn words that stay with you",
+    "first": "First",
+    "second": "Second"
+  },
+  "landing": {
+    "lead": "A vocabulary trainer for English learners and their teachers. Four ways to practise, and each word comes back when it is time to repeat it.",
+    "start": "Start learning",
+    "startNote": "Sign in with Google or email.",
+    "back": "About the app",
+    "sample": "Example flashcard: the word “curious” and its Ukrainian translation",
+    "modesTitle": "Four ways to practise",
+    "repeatTitle": "Words come back on time",
+    "steps": {
+      "answer": {
+        "title": "You answer",
+        "text": "Every answer in any mode counts towards the word."
+      },
+      "spread": {
+        "title": "The pause changes",
+        "text": "A right answer moves the word further away. A mistake brings it back soon."
+      },
+      "due": {
+        "title": "You repeat what is due",
+        "text": "Today’s session takes words due for review first, then new ones."
+      }
+    },
+    "ladder": "Pauses between repetitions grow step by step:",
+    "days_one": "{{count}} day",
+    "days_other": "{{count}} days",
+    "teacherTitle": "For teachers",
+    "teacher": {
+      "assign": "Choose words, add a note and send them to your student.",
+      "progress": "See when the student last practised and how many words they answered today.",
+      "hard": "Find the difficult words and the mistakes made on them."
+    },
+    "finalTitle": "Learn your next words today"
   }
 }

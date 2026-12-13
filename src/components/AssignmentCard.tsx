@@ -1,75 +1,25 @@
-import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { WORDS, nativeOf } from '../domain/words'
-import { latestPerTeacher, pickAssignment, resolveWords } from '../domain/assignment'
+import { resolveWords } from '../domain/assignment'
 import { keyOf } from '../domain/wordlist'
 import { CLOZE_POOL } from '../domain/cloze'
-import { acceptAssignment, loadAssignment, removeAssignment } from '../assignmentStore'
-import { useCloud } from '../cloud/CloudProvider'
-import { fetchAssignments, fetchPeople, type CloudAssignment } from '../cloud/api'
+import type { useAssignment } from '../hooks/useAssignment'
 import { PRACTICE } from '../practice'
 import { useApp } from '../store'
 import Icon from './Icon'
-import Empty from './Empty'
 
-/** Student home: the words the teacher assigned. They appear by themselves; results are sent back. */
-export default function AssignmentCard() {
+/** Student home: the words the teacher assigned, with results and the other ways to practise them. */
+export default function AssignmentCard({
+  assignment,
+  offered,
+  teachers,
+  take,
+}: ReturnType<typeof useAssignment>) {
   const { t } = useTranslation()
   const { lang } = useApp()
-  const { user } = useCloud()
-  const [assignment, setAssignment] = useState(loadAssignment)
-  const userId = user?.id
 
-  // the newest assignment of each teacher; the student may switch between them
-  const [offered, setOffered] = useState<CloudAssignment[]>([])
-  const [teachers, setTeachers] = useState<Record<string, string>>({})
-
-  const take = (next: CloudAssignment) => {
-    const results = Object.fromEntries(
-      next.assignment_results.map((r) => [keyOf(r.word), { ok: r.ok, miss: r.miss }]),
-    )
-    acceptAssignment({ words: next.words, note: next.note }, next.id, results)
-    setAssignment(loadAssignment())
-  }
-
-  useEffect(() => {
-    if (!userId) return
-    let cancelled = false
-    Promise.all([fetchPeople(userId), fetchAssignments(userId)])
-      .then(([people, all]) => {
-        if (cancelled) return
-        const latest = latestPerTeacher(
-          all,
-          people.teachers.map((p) => p.id),
-        )
-        setTeachers(Object.fromEntries(people.teachers.map((p) => [p.id, p.name])))
-        setOffered(latest)
-        const local = loadAssignment()
-        const next = pickAssignment(latest, local)
-        if (!next) {
-          if (local) removeAssignment()
-        } else if (next.id !== local?.cloudId) take(next)
-        setAssignment(loadAssignment())
-      })
-      .catch(() => {
-        /* offline: keep showing the stored assignment */
-      })
-    return () => {
-      cancelled = true
-    }
-  }, [userId])
-
-  if (!assignment) {
-    return (
-      <section className="card" aria-labelledby="h-homework">
-        <h2 id="h-homework" className="h-sm">
-          {t('assignment.title')}
-        </h2>
-        <Empty icon="teacher" title={t('assignment.none')} />
-      </section>
-    )
-  }
+  if (!assignment) return <p className="group-f">{t('assignment.none')}</p>
 
   const { found, missing } = resolveWords(WORDS, assignment.words)
   const resultOf = (i: number) => assignment.results[keyOf(WORDS[i].en)] ?? { ok: 0, miss: 0 }

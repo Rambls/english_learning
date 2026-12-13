@@ -4,9 +4,8 @@ import type { ParseKeys } from 'i18next'
 import { useApp } from '../store'
 import { createRun, applyResult, makeRun } from '../domain/session'
 import { shuffle } from '../domain/srs'
-import { useDesktop } from '../hooks/useMedia'
+import { INTERVALS, nextBox } from '../domain/progress'
 import { WORDS, nativeOf } from '../domain/words'
-import WordInfo from './WordInfo'
 import Icon from './Icon'
 import type { PracticeConfig, Run } from '../types'
 
@@ -28,8 +27,6 @@ export default function Session(props: SessionProps) {
   const { t } = useTranslation()
   const { state, answer, lang } = useApp()
   const title = t(`practice.${mode}.title`)
-  const desktop = useDesktop()
-  const [reveal, setReveal] = useState(false)
 
   const newRun = (): Run => {
     if (!words) return createRun(state.cards, state.set.size, pool)
@@ -50,7 +47,6 @@ export default function Session(props: SessionProps) {
       answer(record.i, record.ok, strong)
       onAnswer?.(record.i, record.ok)
     }
-    setReveal(false)
     setRun(next)
   }
   const restart = () => setRun(newRun())
@@ -100,19 +96,20 @@ export default function Session(props: SessionProps) {
 
   const seenFresh = run.fresh.includes(i) && run.passes[i] > 0
   const shown = Math.min(run.pos + 1, run.queue.length)
-  const w = WORDS[i]
+  // days until the word returns if it is known now; none while it still repeats in this session
+  const firstPass = run.fresh.includes(i) && !(run.passes[i] > 0) && !run.wrong.includes(i)
+  const knowInDays = firstPass ? undefined : INTERVALS[nextBox(state.cards[i], true, true)]
   return (
-    <div className="session-layout">
-      <div className="session-main">
-        <div className="navbar">
-          <button className="back" onClick={onExit}>
-            <Icon name="chevleft" size={22} /> {t('session.back')}
-          </button>
-          <span className="navbar-t">{title}</span>
-          <span className="navbar-c" aria-live="polite">
-            {t('session.counter', { shown, total: run.queue.length })}
-          </span>
-        </div>
+    <div className="fx-session">
+      <div className="fx-session-top">
+        <button
+          className="fx-close"
+          onClick={onExit}
+          aria-label={t('session.back')}
+          title={t('session.back')}
+        >
+          <Icon name="x" size={22} />
+        </button>
         <div
           className="mini-bar"
           role="progressbar"
@@ -123,70 +120,32 @@ export default function Session(props: SessionProps) {
         >
           <i style={{ width: `${(run.pos / run.queue.length) * 100}%` }} />
         </div>
-        {seenFresh && (
-          <p className="step-tag" role="status">
-            <Icon name="repeat" size={16} /> {t('session.reinforce')}
-          </p>
-        )}
-        <Item
-          key={`${run.pos}-${i}`}
-          i={i}
-          dir={state.set[dirKey]}
-          auto={state.set.auto}
-          onResult={onResult}
-          showInfo={!desktop}
-          onReveal={setReveal}
-        />
+        <span className="fx-counter" aria-live="polite">
+          {t('session.counter', { shown, total: run.queue.length })}
+        </span>
       </div>
-
-      {desktop && (
-        <aside className="session-side" aria-label={t('session.sideLabel')}>
-          <section className="card">
-            <h2 className="h-sm">{t('session.details')}</h2>
-            {reveal ? (
-              <>
-                <p className="side-word">
-                  <b lang="en">{w.en}</b>{' '}
-                  <span lang={lang} className="muted">
-                    {nativeOf(w, lang)}
-                  </span>
-                </p>
-                <WordInfo key={i} i={i} />
-              </>
-            ) : (
-              <p className="muted small-note">{t('session.detailsEmpty')}</p>
-            )}
-          </section>
-          <section className="card">
-            <h2 className="h-sm">{t('session.thisSession')}</h2>
-            <dl className="facts">
-              <div>
-                <dt>{t('session.correctFirst')}</dt>
-                <dd>{run.ok}</dd>
-              </div>
-              <div>
-                <dt>{t('session.toRevisit')}</dt>
-                <dd>{run.wrong.length}</dd>
-              </div>
-              <div>
-                <dt>{t('session.remaining')}</dt>
-                <dd>{run.queue.length - run.pos}</dd>
-              </div>
-            </dl>
-          </section>
-          {shortcuts.length > 0 && (
-            <section className="card">
-              <h2 className="h-sm">{t('session.keyboard')}</h2>
-              <ul className="keys">
-                {shortcuts.map(([k, label]) => (
-                  <li key={k}>
-                    <kbd>{k.startsWith('keys.') ? t(k as ParseKeys) : k}</kbd> {t(label)}
-                  </li>
-                ))}
-              </ul>
-            </section>
-          )}
-        </aside>
+      <p className="fx-mode">{title}</p>
+      {seenFresh && (
+        <p className="step-tag" role="status">
+          <Icon name="repeat" size={16} /> {t('session.reinforce')}
+        </p>
+      )}
+      <Item
+        key={`${run.pos}-${i}`}
+        i={i}
+        dir={state.set[dirKey]}
+        auto={state.set.auto}
+        onResult={onResult}
+        knowInDays={knowInDays}
+      />
+      {shortcuts.length > 0 && (
+        <ul className="fx-keys" aria-label={t('session.keyboard')}>
+          {shortcuts.map(([k, label]) => (
+            <li key={k}>
+              <kbd>{k.startsWith('keys.') ? t(k as ParseKeys) : k}</kbd> {t(label)}
+            </li>
+          ))}
+        </ul>
       )}
     </div>
   )

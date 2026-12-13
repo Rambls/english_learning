@@ -1,5 +1,5 @@
-import { useMemo, useState } from 'react'
-import { useNavigate, useParams } from 'react-router-dom'
+import { useEffect, useMemo, useState } from 'react'
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { WORDS, nativeOf } from '../domain/words'
 import { useApp, statusOf } from '../store'
@@ -18,7 +18,8 @@ export default function List() {
   const desktop = useDesktop()
   const navigate = useNavigate()
   const { id } = useParams()
-  const [q, setQ] = useState('')
+  const [params] = useSearchParams()
+  const [q, setQ] = useState(() => params.get('q') ?? '')
   const [f, setF] = useState<Filter>('all')
 
   // The selected word lives in the URL (#/words/12), so it can be linked and survives refresh.
@@ -34,6 +35,28 @@ export default function List() {
       return f === 'all' || statusOf(c) === f
     })
   }, [q, f, lang, state.cards])
+
+  const counts = useMemo(() => {
+    const n: Record<Filter, number> = { all: WORDS.length, new: 0, learning: 0, learned: 0, hard: 0 }
+    WORDS.forEach((_, i) => {
+      const c = state.cards[i]
+      n[statusOf(c)]++
+      if ((c?.w || 0) >= 2) n.hard++
+    })
+    return n
+  }, [state.cards])
+
+  // On a phone the word opens inside the list: bring it into view when arriving from another screen.
+  // After a frame, so that the frame's own scroll to the top has already happened.
+  useEffect(() => {
+    if (desktop || selected === null) return
+    const frame = requestAnimationFrame(() =>
+      document.querySelector('.row-item[data-open]')?.scrollIntoView({ block: 'start' }),
+    )
+    return () => cancelAnimationFrame(frame)
+    // only on arrival: a tapped row is already on screen
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
 
   const currentIndex = desktop ? (selected ?? rows[0]?.i ?? null) : null
   const current =
@@ -63,7 +86,7 @@ export default function List() {
             aria-pressed={f === k}
             onClick={() => setF(k)}
           >
-            {t(`list.filters.${k}`)}
+            {t(`list.filters.${k}`)} <span className="fx-n">{counts[k]}</span>
           </button>
         ))}
       </div>
@@ -75,7 +98,11 @@ export default function List() {
           const st = statusOf(c)
           const isCurrent = desktop ? current?.i === i : selected === i
           return (
-            <li key={i} className={'row-item' + (desktop && isCurrent ? ' selected' : '')}>
+            <li
+              key={i}
+              className={'row-item' + (desktop && isCurrent ? ' selected' : '')}
+              data-open={!desktop && isCurrent ? true : undefined}
+            >
               <div className="row-main">
                 <button
                   className={'check' + (st === 'learned' ? ' on' : '')}

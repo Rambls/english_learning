@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { Badge, Button, Chip } from '@mantine/core'
 import { adminLink, adminListUsers, adminSetRole, adminUnlink, type AdminUser } from '../cloud/api'
 import { useCloud } from '../cloud/CloudProvider'
 import { useToast } from '../hooks/useToast'
@@ -85,15 +86,19 @@ export default function AdminUsers() {
                     </small>
                   </span>
                   <span className="user-tags">
-                    {u.user_is_admin && <span className="lvl">{t('admin.admin')}</span>}
-                    <span className={'lvl ' + (isTeacher ? 'learned' : 'learning')}>
+                    {u.user_is_admin && (
+                      <Badge color="gray" variant="light">
+                        {t('admin.admin')}
+                      </Badge>
+                    )}
+                    <Badge color={isTeacher ? '#11521f' : 'brand'} variant={isTeacher ? 'filled' : 'light'}>
                       {t(isTeacher ? 'admin.teacher' : 'admin.student')}
-                    </span>
+                    </Badge>
                   </span>
                   <span className="user-actions">
-                    <button className="btn small" disabled={busy} onClick={() => setRole(u)}>
+                    <Button variant="light" disabled={busy} onClick={() => setRole(u)}>
                       {t(isTeacher ? 'admin.makeStudent' : 'admin.makeTeacher')}
-                    </button>
+                    </Button>
                   </span>
 
                   {isTeacher ? (
@@ -115,12 +120,11 @@ export default function AdminUsers() {
                       {teachers.map((teacher) => {
                         const linked = u.teacher_ids.includes(teacher.user_id)
                         return (
-                          <button
+                          <Chip
                             key={teacher.user_id}
-                            className="link-chip"
-                            aria-pressed={linked}
+                            checked={linked}
                             disabled={busy}
-                            onClick={() =>
+                            onChange={() =>
                               void change(
                                 () => (linked ? adminUnlink : adminLink)(teacher.user_id, u.user_id),
                                 false,
@@ -131,9 +135,8 @@ export default function AdminUsers() {
                               )
                             }
                           >
-                            {linked ? '✓ ' : '+ '}
                             {nameOf(teacher)}
-                          </button>
+                          </Chip>
                         )
                       })}
                     </div>

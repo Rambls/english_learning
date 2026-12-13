@@ -1,0 +1,632 @@
+/*
+ * Signed-in screens, teacher and student alike: a sidebar (wide screens) or a tab bar (narrow ones),
+ * soft cards, glass only for what floats (navigation, the flashcard). Imported after components.css.
+ */
+
+/* a near-white page with a little colour for the glass to blur */
+body {
+  background:
+    radial-gradient(34rem 22rem at 0% 0%, #e7dcfd 0%, transparent 70%),
+    radial-gradient(30rem 22rem at 100% 100%, #e9e1fc 0%, transparent 70%), var(--ds-canvas);
+  background-attachment: fixed;
+}
+:root[data-contrast='high'] body {
+  background: #fff;
+}
+.app .card,
+.app .group {
+  border-radius: var(--ds-radius-card);
+  box-shadow: var(--shadow);
+}
+.app .group-h {
+  text-transform: none;
+  font-weight: 500;
+}
+.app .group,
+.app .card {
+  box-shadow: 0 0 0 1px var(--ds-hairline);
+}
+
+/* frame */
+.app .main {
+  width: 100%;
+  max-width: 34rem;
+  margin: 0 auto;
+  padding-top: max(20px, env(safe-area-inset-top));
+}
+.app .main.wide {
+  max-width: 70rem;
+}
+.fx-title {
+  margin: 8px 0 20px;
+  font-size: 1.75rem;
+  font-weight: 500;
+}
+.side-sub {
+  margin: 2px 0;
+  padding-left: 16px;
+}
+.collapsed .side-sub {
+  padding-left: 0;
+}
+.side-foot {
+  margin-top: auto;
+}
+.side-foot .side-item {
+  cursor: pointer;
+}
+.side-user {
+  padding: 8px 12px 0;
+  overflow: hidden;
+  color: var(--ds-ink-soft);
+  font-size: 0.875rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* home */
+.fx-home {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+.fx-main,
+.fx-side {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+}
+.app .fx-hello p,
+.app .fx-week p {
+  margin: 0;
+}
+.app .fx-hello .fx-headline {
+  max-width: 16ch;
+  text-wrap: balance;
+  margin-top: 4px;
+  font-size: 1.75rem;
+  font-weight: 600;
+  letter-spacing: var(--ds-tracking-tight);
+  line-height: 1.15;
+}
+.fx-search {
+  display: flex;
+  align-items: center;
+  min-height: 48px;
+  padding: 0 4px 0 18px;
+  border: 1px solid var(--ds-hairline);
+  border-radius: var(--ds-radius-pill);
+  background: #fff;
+}
+.fx-search input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  outline: none;
+}
+.fx-search:focus-within {
+  outline: 2px solid var(--focus);
+}
+.fx-search button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--ds-ink);
+}
+.fx-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+.app .fx-head h2 {
+  margin: 0;
+  font-size: 1.0625rem;
+  font-weight: 600;
+}
+.fx-head a {
+  color: var(--ds-brand);
+  font-size: 0.875rem;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+/* the thing to continue */
+.fx-banner {
+  position: relative;
+  display: grid;
+  gap: 10px;
+  overflow: hidden;
+  min-height: 200px;
+  align-content: end;
+  padding: 20px 80px 20px 20px;
+  border-radius: 22px;
+  background: linear-gradient(120deg, #f3eefe 0%, #ddcefb 55%, #b89cf0 100%);
+  color: var(--ds-ink);
+  text-decoration: none;
+}
+.fx-banner > :not(.fx-art, .fx-play) {
+  position: relative;
+}
+.fx-banner-title {
+  max-width: 13ch;
+  font-size: 1.375rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+.fx-banner .fx-count {
+  color: var(--ds-brand-strong);
+  font-size: 2.75rem;
+  line-height: 1;
+}
+.fx-banner-sub {
+  color: #3a2a66;
+  font-size: 0.875rem;
+}
+.fx-bar {
+  display: block;
+  height: 6px;
+  border-radius: 99px;
+  background: rgb(255 255 255 / 0.7);
+}
+.fx-bar i {
+  display: block;
+  height: 100%;
+  border-radius: 99px;
+  background: var(--ds-brand);
+}
+.fx-play {
+  position: absolute;
+  right: 18px;
+  bottom: 18px;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: #fff;
+  color: var(--ds-brand);
+  box-shadow: 0 8px 20px rgb(76 45 150 / 0.25);
+}
+/* our own shapes: an arch and a ball */
+.fx-art i,
+.fx-art b {
+  position: absolute;
+}
+.fx-art i {
+  top: 14px;
+  right: 18px;
+  width: 76px;
+  height: 92px;
+  border: 18px solid #8a62e0;
+  border-bottom: 0;
+  border-radius: 60px 60px 0 0;
+  opacity: 0.75;
+}
+.fx-art b {
+  top: 34px;
+  right: 66px;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 32% 30%, #fff0f7, #f2a3c8 55%, #c25b95);
+}
+
+/* ways to practise */
+.app .fx-tiles {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.fx-tiles a {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  height: 100%;
+  color: var(--ds-ink);
+  font-size: 0.8125rem;
+  text-align: center;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+.fx-tiles .cell-icon {
+  width: 56px;
+  height: 56px;
+  border-radius: 16px;
+}
+.app .cell-icon.blue {
+  background: #ece5fd;
+  color: #5a2fbf;
+}
+.app .cell-icon.green {
+  background: #def4f4;
+  color: #0b6470;
+}
+.app .cell-icon.orange {
+  background: #e4eafd;
+  color: #2f45a8;
+}
+.app .cell-icon.purple {
+  background: #fbe3f1;
+  color: #99276b;
+}
+
+/* week, goal and streak */
+.app .fx-week {
+  display: grid;
+  gap: 10px;
+  font-size: 0.9375rem;
+}
+.app .fx-days {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+  margin: 0 0 6px;
+  padding: 0;
+  list-style: none;
+}
+.fx-days li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 8px 0 6px;
+  border-radius: 14px;
+  color: var(--ds-ink-soft);
+  font-size: 0.75rem;
+}
+.fx-days li b {
+  color: var(--ds-ink);
+  font-size: 1rem;
+  font-weight: 600;
+}
+.fx-days li i {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--ds-fill-strong);
+}
+.fx-days li.on i {
+  background: var(--ds-brand);
+}
+.app .fx-days li.today {
+  background: var(--ds-brand);
+  color: #fff;
+}
+.fx-days li.today b {
+  color: #fff;
+}
+.fx-days li.today i {
+  background: rgb(255 255 255 / 0.45);
+}
+.fx-days li.today.on i {
+  background: #fff;
+}
+.fx-streak {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--ds-ink-soft);
+}
+
+/* words coming up */
+.app .fx-rows {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.app .fx-rows li {
+  max-width: none;
+}
+.fx-rows a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px 10px 10px;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: var(--shadow);
+  color: var(--ds-ink);
+  text-decoration: none;
+}
+.fx-thumb {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  flex: none;
+  border-radius: 12px;
+  background: #ece5fd;
+  color: #5a2fbf;
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+.fx-status {
+  flex: none;
+  padding: 4px 10px;
+  border-radius: 8px;
+  background: #ece5fd;
+  color: #5a2fbf;
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+.fx-status.due {
+  background: var(--red-bg);
+  color: var(--red);
+}
+
+/* practising: nothing but the task */
+.fx-session-top {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.fx-session-top .mini-bar {
+  flex: 1;
+}
+.fx-close {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-left: -10px;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--ds-ink);
+}
+.fx-counter,
+.fx-mode {
+  color: var(--ds-ink-soft);
+  font-size: 0.9375rem;
+  font-variant-numeric: tabular-nums;
+}
+.app .fx-mode {
+  margin: 4px 0 0;
+  text-align: center;
+}
+.app .face {
+  min-height: min(52dvh, 28rem);
+  border: 1px solid #fff;
+  background: rgb(255 255 255 / 0.68);
+  box-shadow: 0 18px 48px rgb(76 45 150 / 0.14);
+}
+.app .flip.yes {
+  box-shadow: 0 0 0 4px var(--green);
+}
+.app .flip.no {
+  box-shadow: 0 0 0 4px var(--red);
+}
+.app .term {
+  font-size: 2.75rem;
+  font-weight: 500;
+  letter-spacing: var(--ds-tracking-tight);
+}
+.app .label {
+  text-transform: none;
+  letter-spacing: 0;
+  font-weight: 500;
+}
+.app .actions.dock .btn {
+  flex-direction: column;
+  gap: 2px;
+  min-height: 64px;
+  padding: 10px 8px;
+}
+.app .actions.dock .btn > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+.actions .btn small {
+  font-size: 0.8125rem;
+  font-weight: 400;
+}
+.app .opt {
+  min-height: 60px;
+  border-radius: 16px;
+}
+.app .input {
+  min-height: 60px;
+  border-radius: 16px;
+  text-align: center;
+  font-size: 1.25rem;
+}
+.app .question {
+  min-height: 12rem;
+  background: none;
+  box-shadow: none;
+}
+.fx-keys {
+  display: none;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 20px;
+  margin: 20px 0 0;
+  padding: 0;
+  list-style: none;
+  color: var(--ds-ink-soft);
+  font-size: 0.875rem;
+}
+
+/* words */
+.fx-n {
+  opacity: 0.75;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (min-width: 1024px) {
+  .app.in-practice {
+    display: block;
+  }
+  .app .main {
+    padding: 32px 40px 56px;
+  }
+  .app .main.in-session {
+    padding-top: 20px;
+  }
+  .fx-title {
+    font-size: 2.25rem;
+    margin: 0 0 24px;
+  }
+  .fx-home {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    gap: 32px;
+  }
+  /* the card and both answers fit a laptop screen without scrolling */
+  .app .face {
+    min-height: min(42dvh, 24rem);
+  }
+}
+@media (min-width: 1024px) and (hover: hover) {
+  .fx-keys {
+    display: flex;
+  }
+}
+
+.app .brand .cell-icon.blue {
+  background: var(--ds-brand);
+  color: #fff;
+}
+
+/* glass, where the browser can blur and the person has not asked for solid surfaces */
+.app .sidebar,
+.app .tabbar {
+  background: #fff;
+}
+@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+  :root:not([data-contrast='high']) .app .sidebar,
+  :root:not([data-contrast='high']) .app .tabbar {
+    background: rgb(255 255 255 / 0.55);
+    border-color: rgb(255 255 255 / 0.85);
+    -webkit-backdrop-filter: blur(20px) saturate(1.7);
+    backdrop-filter: blur(20px) saturate(1.7);
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  :root:not([data-contrast='high']) .app .sidebar,
+  :root:not([data-contrast='high']) .app .tabbar {
+    background: #fff;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+:root[data-contrast='high'] .app .face {
+  background: #fff;
+  border-color: #000;
+}
+
+/* the answer and "next" buttons stay on screen at every size */
+.app .main.in-session .dock {
+  position: sticky;
+  bottom: max(12px, env(safe-area-inset-bottom));
+  z-index: 5;
+}
+.app .main.in-session .row.dock {
+  justify-content: center;
+  padding: 8px 0;
+  border-radius: 16px;
+  background: var(--ds-canvas);
+}
+.app .main.in-session .btn.dock {
+  box-shadow: 0 0 0 8px var(--ds-canvas);
+}
+.app .panel.summary {
+  margin-top: 12dvh;
+}
+
+/* teacher's assignment card: tighter rows, buttons that fill the line */
+.app .homework .picked {
+  gap: 0;
+}
+.app .homework .picked li,
+.app .homework .picked a {
+  min-height: 36px;
+}
+.app .homework .row.left .btn {
+  flex: 1 1 8rem;
+  justify-content: center;
+}
+
+/* teacher on a phone: the send bar stays above the tabs while choosing words */
+.fx-send {
+  position: sticky;
+  bottom: calc(76px + env(safe-area-inset-bottom));
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 10px 10px 16px;
+  border-radius: var(--ds-radius-pill);
+  background: #fff;
+  box-shadow: 0 8px 28px rgb(76 45 150 / 0.2);
+}
+
+@media (min-width: 1024px) {
+  .fx-send {
+    display: none;
+  }
+  /* practice and other single-column screens get a little more room */
+  .app .main:not(.wide, .in-session) {
+    max-width: 48rem;
+  }
+  .app .home-modes {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    overflow: visible;
+    background: none;
+    box-shadow: none;
+  }
+  .app .home-modes li {
+    border-radius: var(--ds-radius-card);
+    overflow: hidden;
+    background: #fff;
+    box-shadow: 0 0 0 1px var(--ds-hairline);
+  }
+  .app .home-modes li::after {
+    display: none;
+  }
+  .app .home-modes .cell {
+    height: 100%;
+  }
+  /* the sidebar already lists the four ways to practise */
+  .app .fx-ways {
+    display: none;
+  }
+  .app .settings-grid .fx-tall {
+    grid-row: span 2;
+  }
+}
+/* writing exercises sit in the middle of a laptop screen rather than at its top */
+@media (min-width: 1024px) and (min-height: 700px) {
+  .app .fx-session:has(.input) .fx-mode {
+    margin-bottom: 10dvh;
+  }
+}
+
+.app .main.in-session .row.dock > .btn {
+  flex: 1 1 auto;
+}
+.fx-send button {
+  flex: none;
+}
+.app .row-item[data-open] {
+  scroll-margin-top: 12px;
+}

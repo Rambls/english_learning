@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Navigate, Route, Routes, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import Shell from './components/Shell'
 import Home from './components/Home'
+import Practice from './components/Practice'
 import List from './components/List'
 import Settings from './components/Settings'
 import Session from './components/Session'
@@ -10,6 +11,7 @@ import TeacherDashboard from './components/TeacherDashboard'
 import { useProfile } from './cloud/role'
 import ToastProvider from './components/Toast'
 import AdminUsers from './components/AdminUsers'
+import DesignSystem from './components/DesignSystem'
 import { saveResult } from './cloud/api'
 import { WORDS } from './domain/words'
 import { resolveWords } from './domain/assignment'
@@ -49,7 +51,7 @@ function PracticePage() {
 
 /**
  * Routes use the hash (#/words/12). Which pages exist depends on the role.
- * Student: /, /words, /words/:id, /practice/:mode, /settings
+ * Student: /, /practice, /practice/:mode, /words, /words/:id, /settings
  * Teacher: / (the student), /assign, /settings
  * Admin (a flag on either role): additionally /users
  */
@@ -69,10 +71,12 @@ export default function App() {
               <Route index element={<Home />} />
               <Route path="words" element={<List />} />
               <Route path="words/:id" element={<List />} />
+              <Route path="practice" element={<Practice />} />
               <Route path="practice/:mode" element={<PracticePage />} />
             </>
           )}
           {admin && <Route path="users" element={<AdminUsers />} />}
+          {admin && <Route path="design" element={<DesignSystem />} />}
           <Route path="settings" element={<Settings />} />
           <Route path="account" element={<Navigate to="/settings" replace />} />
           <Route path="*" element={<Navigate to="/" replace />} />

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
+import { Button, TextInput } from '@mantine/core'
 import { WORDS, nativeOf } from '../domain/words'
 import { norm, shuffle } from '../domain/srs'
 import { MAX_ASSIGNED } from '../domain/assignment'
@@ -9,6 +10,7 @@ import { fetchPeople, sendAssignment, type Profile } from '../cloud/api'
 import { useApp } from '../store'
 import Icon from './Icon'
 import Empty from './Empty'
+import StudentPicker from './StudentPicker'
 import { useToast } from '../hooks/useToast'
 
 const SHOWN = 40
@@ -118,27 +120,27 @@ export default function Teacher() {
 
       <aside className="card teacher-panel" aria-labelledby="h-picked">
         {students && students.length > 0 ? (
-          <select
-            className="input small"
-            aria-label={t('cloud.student')}
-            value={student}
-            onChange={(e) => setStudent(e.target.value)}
-          >
-            {students.map((s) => (
-              <option key={s.id} value={s.id}>
-                {s.name || t('cloud.student')}
-              </option>
-            ))}
-          </select>
+          students.length > 1 ? (
+            <StudentPicker students={students} value={student} onChange={setStudent} />
+          ) : (
+            <p>
+              <b>{students[0].name || t('cloud.student')}</b>
+            </p>
+          )
         ) : (
           <p className="muted small-note">{t(students ? 'dash.noStudent' : 'gate.loading')}</p>
         )}
         <h2 id="h-picked" className="h-sm" aria-live="polite">
           {t('teacher.picked', { n: picked.length, max: MAX_ASSIGNED })}
         </h2>
-        <button className="btn" type="button" disabled={!matches.length} onClick={pickRandom}>
-          <Icon name="repeat" size={18} /> {t('teacher.random', { count: MAX_ASSIGNED })}
-        </button>
+        <Button
+          variant="light"
+          leftSection={<Icon name="repeat" size={18} />}
+          disabled={!matches.length}
+          onClick={pickRandom}
+        >
+          {t('teacher.random', { count: MAX_ASSIGNED })}
+        </Button>
         {picked.length === 0 && (
           <p className="muted small-note">{t('teacher.hint', { max: MAX_ASSIGNED })}</p>
         )}
@@ -158,26 +160,33 @@ export default function Teacher() {
             </li>
           ))}
         </ul>
-        <label className="sr-only" htmlFor="teacher-note">
-          {t('teacher.note')}
-        </label>
-        <input
-          id="teacher-note"
-          className="input small"
+        <TextInput
+          aria-label={t('teacher.note')}
           maxLength={200}
           placeholder={t('teacher.note')}
           value={note}
           onChange={(e) => setNote(e.target.value)}
         />
-        <button
-          className="btn success wide"
-          disabled={busy || !student || !picked.length}
-          onClick={() => void assign()}
-        >
+        <Button disabled={!student || !picked.length} loading={busy} onClick={() => void assign()}>
           {t('cloud.send')}
-        </button>
+        </Button>
         <div role="alert">{failed && <p className="bad-t">{t('cloud.failed')}</p>}</div>
       </aside>
+
+      {picked.length > 0 && (
+        <div className="fx-send">
+          <span role="alert">
+            {failed ? (
+              <span className="bad-t">{t('cloud.failed')}</span>
+            ) : (
+              t('teacher.picked', { n: picked.length, max: MAX_ASSIGNED })
+            )}
+          </span>
+          <Button disabled={!student} loading={busy} onClick={() => void assign()}>
+            {t('cloud.send')}
+          </Button>
+        </div>
+      )}
     </div>
   )
 }

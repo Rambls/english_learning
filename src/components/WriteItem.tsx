@@ -7,7 +7,7 @@ import WordInfo from './WordInfo'
 import Icon from './Icon'
 import type { ItemProps } from '../types'
 
-export default function WriteItem({ i, dir, onResult, showInfo = true, onReveal }: ItemProps) {
+export default function WriteItem({ i, dir, onResult }: ItemProps) {
   const { t } = useTranslation()
   const { lang } = useApp()
   const w = WORDS[i]
@@ -35,9 +35,6 @@ export default function WriteItem({ i, dir, onResult, showInfo = true, onReveal 
   }
 
   const finished = st === 'right' || st === 'shown'
-  useEffect(() => {
-    onReveal?.(finished)
-  }, [finished, onReveal])
   const first = ans.split('/')[0].trim()
 
   return (
@@ -78,7 +75,7 @@ export default function WriteItem({ i, dir, onResult, showInfo = true, onReveal 
             <Icon name={st === 'right' ? 'check' : 'eye'} size={18} />{' '}
             {st === 'right' ? t('write.correct') : t('write.answer')}: <b>{ans}</b>
           </p>
-          {showInfo && <WordInfo i={i} />}
+          <WordInfo i={i} />
           <button key="next" className="btn primary wide dock" onClick={submit} autoFocus>
             {t('write.next')} <kbd>{t('keys.enter')}</kbd>
           </button>

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { WORDS } from '../domain/words'
 import { prompt, answerOf, shuffle } from '../domain/srs'
@@ -28,7 +28,7 @@ export default function QuizItem(props: ItemProps) {
   return <Choice {...props} />
 }
 
-function Choice({ i, dir, onResult, showInfo = true, onReveal }: ItemProps) {
+function Choice({ i, dir, onResult }: ItemProps) {
   const { t } = useTranslation()
   const { lang } = useApp()
   const w = WORDS[i]
@@ -45,10 +45,6 @@ function Choice({ i, dir, onResult, showInfo = true, onReveal }: ItemProps) {
   const pick = (k: number) => {
     if (picked === null) setPicked(k)
   }
-  useEffect(() => {
-    onReveal?.(picked !== null)
-  }, [picked, onReveal])
-
   useKeydown((e) => {
     if ((e.target as HTMLElement).tagName === 'INPUT') return
     if (picked === null && /^[1-4]$/.test(e.key)) pick(options[+e.key - 1])
@@ -94,7 +90,7 @@ function Choice({ i, dir, onResult, showInfo = true, onReveal }: ItemProps) {
             <Icon name={picked === i ? 'check' : 'x'} size={18} />{' '}
             {picked === i ? t('quiz.correct') : t('quiz.notQuite')}
           </p>
-          {showInfo && <WordInfo i={i} />}
+          <WordInfo i={i} />
           <button className="btn primary wide dock" onClick={() => onResult(picked === i)}>
             {t('quiz.next')} <kbd>{t('keys.enter')}</kbd>
           </button>

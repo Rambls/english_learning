@@ -1,0 +1,2 @@
+/* Declared first: Mantine beats the element defaults, Tailwind utilities beat Mantine, app classes beat all. */
+@layer base, mantine, theme, utilities;

@@ -1,9 +1,9 @@
 import { useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
+import { Alert, Button, Divider, PasswordInput, SegmentedControl, TextInput } from '@mantine/core'
 import { supabase } from '../cloud/client'
-import { LOCALES, type LocaleCode } from '../locales'
-import { LOGIN_LOCALE_KEY } from '../storage'
 import Icon from './Icon'
+import LanguageSwitch from './LanguageSwitch'
 
 type Message = { error: boolean; text: string } | null
 
@@ -32,12 +32,11 @@ function GoogleMark() {
 }
 
 export default function LoginPage() {
-  const { t, i18n } = useTranslation()
+  const { t } = useTranslation()
   const [creating, setCreating] = useState(false)
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [name, setName] = useState('')
-  const [visible, setVisible] = useState(false)
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState<Message>(null)
   const fromFile = window.location.protocol === 'file:'
@@ -72,31 +71,8 @@ export default function LoginPage() {
     if (error) setMessage({ error: true, text: explain(error.message) })
   }
 
-  const chooseLanguage = (code: LocaleCode) => {
-    try {
-      localStorage.setItem(LOGIN_LOCALE_KEY, code)
-    } catch {
-      /* the choice just will not be remembered */
-    }
-    void i18n.changeLanguage(code)
-    document.documentElement.lang = code
-  }
-
-  const tab = (create: boolean, label: string) => (
-    <button
-      type="button"
-      aria-pressed={creating === create}
-      onClick={() => {
-        setCreating(create)
-        setMessage(null)
-      }}
-    >
-      {label}
-    </button>
-  )
-
   return (
-    <main className="login">
+    <main className="login" tabIndex={-1}>
       <section className="login-hero">
         <div className="login-brand">
           <span className="login-logo">
@@ -115,19 +91,10 @@ export default function LoginPage() {
       </section>
 
       <section className="login-panel">
-        <div className="login-lang" role="group" aria-label={t('settings.interfaceLang')}>
-          {(Object.keys(LOCALES) as LocaleCode[]).map((code) => (
-            <button
-              key={code}
-              type="button"
-              lang={code}
-              aria-pressed={i18n.language === code}
-              onClick={() => chooseLanguage(code)}
-            >
-              {LOCALES[code]}
-            </button>
-          ))}
-        </div>
+        <a className="lp-back" href="#/">
+          <Icon name="left" size={18} /> {t('landing.back')}
+        </a>
+        <LanguageSwitch />
 
         <form className="login-card" onSubmit={(e) => void submit(e)}>
           <h2>{creating ? t('cloud.createTitle') : t('login.welcome')}</h2>
@@ -135,74 +102,59 @@ export default function LoginPage() {
           {fromFile ? (
             <p className="muted small-note">{t('cloud.googleNeedsSite')}</p>
           ) : (
-            <button className="btn google" type="button" onClick={() => void google()}>
-              <GoogleMark /> {t('cloud.google')}
-            </button>
+            <Button variant="default" leftSection={<GoogleMark />} onClick={() => void google()}>
+              {t('cloud.google')}
+            </Button>
           )}
-          <p className="divider">{t('cloud.or')}</p>
+          <Divider label={t('cloud.or')} labelPosition="center" />
 
-          <div className="seg login-tabs">
-            {tab(false, t('cloud.signIn'))}
-            {tab(true, t('cloud.create'))}
-          </div>
+          <SegmentedControl
+            value={creating ? 'create' : 'signin'}
+            onChange={(value) => {
+              setCreating(value === 'create')
+              setMessage(null)
+            }}
+            data={[
+              { value: 'signin', label: t('cloud.signIn') },
+              { value: 'create', label: t('cloud.create') },
+            ]}
+          />
 
           {creating && (
-            <label className="field">
-              <span>{t('cloud.name')}</span>
-              <input
-                className="input"
-                autoComplete="name"
-                maxLength={60}
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-              />
-            </label>
-          )}
-          <label className="field">
-            <span>{t('cloud.email')}</span>
-            <input
-              className="input"
-              type="email"
-              required
-              autoComplete="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
+            <TextInput
+              label={t('cloud.name')}
+              autoComplete="name"
+              maxLength={60}
+              value={name}
+              onChange={(e) => setName(e.target.value)}
             />
-          </label>
-          <div className="field">
-            <label htmlFor="password">{t('cloud.password')}</label>
-            <div className="password">
-              <input
-                id="password"
-                className="input"
-                type={visible ? 'text' : 'password'}
-                required
-                minLength={6}
-                autoComplete={creating ? 'new-password' : 'current-password'}
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-              />
-              <button
-                type="button"
-                className="icon-btn"
-                aria-pressed={visible}
-                aria-label={t('login.showPassword')}
-                title={t('login.showPassword')}
-                onClick={() => setVisible((v) => !v)}
-              >
-                <Icon name="eye" size={20} />
-              </button>
-            </div>
-          </div>
+          )}
+          <TextInput
+            label={t('cloud.email')}
+            type="email"
+            required
+            withAsterisk={false}
+            autoComplete="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+          />
+          <PasswordInput
+            label={t('cloud.password')}
+            required
+            withAsterisk={false}
+            minLength={6}
+            autoComplete={creating ? 'new-password' : 'current-password'}
+            visibilityToggleButtonProps={{ 'aria-label': t('login.showPassword'), tabIndex: 0 }}
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+          />
 
-          <div role="alert">{message?.error && <p className="login-note bad">{message.text}</p>}</div>
-          <div role="status">
-            {message && !message.error && <p className="login-note ok">{message.text}</p>}
-          </div>
+          <div role="alert">{message?.error && <Alert color="red">{message.text}</Alert>}</div>
+          <div role="status">{message && !message.error && <Alert color="green">{message.text}</Alert>}</div>
 
-          <button className="btn primary wide" type="submit" disabled={busy}>
-            {busy ? t('gate.loading') : creating ? t('cloud.create') : t('cloud.signIn')}
-          </button>
+          <Button type="submit" loading={busy}>
+            {creating ? t('cloud.create') : t('cloud.signIn')}
+          </Button>
         </form>
       </section>
     </main>

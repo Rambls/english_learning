@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
+import { Button } from '@mantine/core'
 import { useCloud } from '../cloud/CloudProvider'
 import {
   deleteAssignment,
@@ -18,6 +19,7 @@ import { useProfile } from '../cloud/role'
 import { useToast } from '../hooks/useToast'
 import Empty from './Empty'
 import Skeleton from './Skeleton'
+import StudentPicker from './StudentPicker'
 
 /** Teacher home: the student's progress, difficult words and the assigned words with results. */
 export default function TeacherDashboard() {
@@ -89,37 +91,29 @@ export default function TeacherDashboard() {
   return (
     <div className="stack">
       <section className="card dash-head">
-        {students.length > 1 ? (
-          <select
-            className="input small"
-            aria-label={t('cloud.student')}
+        {students.length > 1 && (
+          <StudentPicker
+            students={students}
             value={student}
-            onChange={(e) => {
+            onChange={(id) => {
               setStats(null)
               setAssignments([])
-              setStudent(e.target.value)
-              setParams({ student: e.target.value }, { replace: true })
+              setStudent(id)
+              setParams({ student: id }, { replace: true })
             }}
-          >
-            {students.map((s) => (
-              <option key={s.id} value={s.id}>
-                {s.name}
-              </option>
-            ))}
-          </select>
-        ) : (
-          <h2>{current?.name || t('cloud.student')}</h2>
+          />
         )}
+        <h2>{current?.name || t('cloud.student')}</h2>
         <p className="muted">
           {stats?.lastActive ? t('dash.lastActive', { when: when(stats.lastActive) }) : t('dash.notActive')}
         </p>
         <div className="row left">
-          <Link className="btn primary" to={`/assign?student=${student}`}>
+          <Button component={Link} to={`/assign?student=${student}`}>
             {t('nav.assign')}
-          </Link>
-          <button className="btn" onClick={() => void load()}>
+          </Button>
+          <Button variant="light" onClick={() => void load()}>
             {t('dash.refresh')}
-          </button>
+          </Button>
         </div>
       </section>
 
@@ -173,8 +167,9 @@ export default function TeacherDashboard() {
             <li key={a.id}>
               <span className="between">
                 <b>{when(Date.parse(a.created_at))}</b>
-                <button
-                  className="btn small danger"
+                <Button
+                  variant="light"
+                  color="#b01b5c"
                   onClick={() => {
                     if (confirm(t('dash.confirmDelete')))
                       void deleteAssignment(a.id)
@@ -184,7 +179,7 @@ export default function TeacherDashboard() {
                   }}
                 >
                   {t('dash.delete')}
-                </button>
+                </Button>
               </span>
               {a.note && <span className="muted">{a.note}</span>}
               {a.words.map((word) => {

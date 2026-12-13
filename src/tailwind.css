@@ -1,0 +1,12 @@
+/* Tailwind without its page reset (preflight): the app and Mantine keep their own base styles. */
+@import 'tailwindcss/theme.css' layer(theme);
+/* Only the shadcn folder is scanned, so utility names cannot collide with the app's class names. */
+@import 'tailwindcss/utilities.css' layer(utilities) source(none);
+@source './components/ui';
+@source inline('h-56 max-w-none p-0 md:grid-cols-2 xl:grid-cols-4');
+
+@theme {
+  /* values come from design/tokens.css */
+  --color-ring: var(--ds-brand);
+  --color-background: var(--ds-canvas);
+}

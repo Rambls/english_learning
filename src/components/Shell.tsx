@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState, type Dispatch, type MouseEvent, type SetStateAction } from 'react'
 import { NavLink, Outlet, matchPath, useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { useApp, computeStats } from '../store'
 import { PRACTICE, PRACTICE_BY_MODE, isPracticeMode } from '../practice'
 import Icon, { type IconName } from './Icon'
 import { useProfile, type Role } from '../cloud/role'
@@ -12,13 +11,15 @@ interface Page {
   to: string
   end?: boolean
   icon: IconName
-  key: 'nav.home' | 'nav.words' | 'nav.student' | 'nav.assign' | 'nav.users'
+  key:
+    'nav.today' | 'nav.practice' | 'nav.words' | 'nav.student' | 'nav.assign' | 'nav.users' | 'nav.settings'
 }
 
 // Main features only. Settings and the account live in the top-right corner.
 const PAGES: Record<Role, Page[]> = {
   student: [
-    { to: '/', end: true, icon: 'home', key: 'nav.home' },
+    { to: '/', end: true, icon: 'home', key: 'nav.today' },
+    { to: '/practice', icon: 'layers', key: 'nav.practice' },
     { to: '/words', icon: 'book', key: 'nav.words' },
   ],
   teacher: [
@@ -26,6 +27,8 @@ const PAGES: Record<Role, Page[]> = {
     { to: '/assign', icon: 'teacher', key: 'nav.assign' },
   ],
 }
+
+const SETTINGS_TAB: Page = { to: '/settings', icon: 'gear', key: 'nav.settings' }
 
 const SIDEBAR_KEY = 'vocab-sidebar'
 
@@ -47,11 +50,12 @@ function usePersistentFlag(key: string, initial: boolean): [boolean, Dispatch<Se
   return [value, setValue]
 }
 
-/** App frame: sidebar (wide screens), tab bar (narrow screens) and the routed page. */
+/**
+ * App frame and the routed page, the same for every role: a sidebar (wide screens) or a tab bar
+ * (narrow ones). While practising there is no navigation at all, only the task.
+ */
 export default function Shell() {
   const { t, i18n } = useTranslation()
-  const { state } = useApp()
-  const stats = computeStats(state)
   const { pathname } = useLocation()
   const [collapsed, setCollapsed] = usePersistentFlag(SIDEBAR_KEY, false)
 
@@ -68,7 +72,13 @@ export default function Shell() {
   const page = pages.find((p) => (p.end ? pathname === p.to : pathname.startsWith(p.to)))
   const title = cfg
     ? t(`practice.${cfg.mode}.title`)
-    : t(pathname === '/settings' ? 'nav.settings' : (page?.key ?? pages[0].key))
+    : t(
+        pathname === '/design'
+          ? 'nav.design'
+          : pathname === '/settings'
+            ? 'nav.settings'
+            : (page?.key ?? pages[0].key),
+      )
   // Selecting a word (#/words/12) must not scroll or move focus, only a change of section does.
   const section = cfg ? `practice/${cfg.mode}` : pathname.split('/')[1] || 'home'
 
@@ -86,132 +96,124 @@ export default function Shell() {
     mainRef.current?.focus({ preventScroll: true })
   }, [section])
 
-  const pct = Math.round((stats.learned / stats.total) * 100)
   const skip = (e: MouseEvent<HTMLAnchorElement>) => {
     e.preventDefault()
     mainRef.current?.focus()
   }
 
+  const tabbar = !inSession && (
+    <nav className="tabbar" aria-label={t('nav.sections')}>
+      {/* there is no top bar on a phone: settings is the last tab */}
+      {[...pages, SETTINGS_TAB].map(({ to, end, icon, key }) => (
+        <NavLink key={to} to={to} end={end}>
+          <Icon name={icon} size={24} />
+          <span>{t(key)}</span>
+        </NavLink>
+      ))}
+    </nav>
+  )
+  const skipLink = (
+    <a className="skip" href="#main" onClick={skip}>
+      {t('app.skip')}
+    </a>
+  )
+
+  const focused = role === 'student' && inSession
+  const appClass = ['app', focused && 'in-practice', !focused && collapsed && 'collapsed']
+  // one column of choices reads better narrow; everything else uses the screen
+  const wide = !inSession && pathname !== '/practice'
+
   return (
-    <div className={'app' + (collapsed ? ' collapsed' : '')}>
-      <a className="skip" href="#main" onClick={skip}>
-        {t('app.skip')}
-      </a>
+    <div className={appClass.filter(Boolean).join(' ')}>
+      {skipLink}
 
       {/* Desktop sidebar (hidden on narrow screens) */}
-      <aside className="sidebar">
-        <div className="side-top">
-          <div className="brand">
-            <span className="cell-icon blue">
-              <Icon name="book" size={18} />
-            </span>
-            <span className="side-label brand-name">{t('app.brand')}</span>
-          </div>
-          <button
-            className="icon-btn side-toggle"
-            onClick={() => setCollapsed((c) => !c)}
-            aria-expanded={!collapsed}
-            aria-controls="sidebar-nav"
-            aria-label={collapsed ? t('nav.expand') : t('nav.collapse')}
-            title={collapsed ? t('nav.expand') : t('nav.collapse')}
-          >
-            <Icon name="sidebar" size={20} />
-          </button>
-        </div>
-        <nav id="sidebar-nav" aria-label={t('nav.main')}>
-          <ul className="side-list" aria-label={t('nav.pages')}>
-            {pages.map(({ to, end, icon, key }) => (
-              <li key={to}>
-                <NavLink to={to} end={end} className="side-item" title={collapsed ? t(key) : undefined}>
-                  <Icon name={icon} size={20} />
-                  <span className="side-label">{t(key)}</span>
-                </NavLink>
-              </li>
-            ))}
-          </ul>
-          {role === 'student' && (
-            <>
-              <h2 className="side-h">{t('nav.practice')}</h2>
-              <ul className="side-list" aria-label={t('nav.practice')}>
-                {PRACTICE.map(({ mode, icon, color }) => (
-                  <li key={mode}>
-                    <NavLink
-                      to={`/practice/${mode}`}
-                      className="side-item"
-                      title={collapsed ? t(`practice.${mode}.title`) : undefined}
-                    >
-                      <span className={'cell-icon sm ' + color}>
-                        <Icon name={icon} size={15} />
-                      </span>
-                      <span className="side-label">{t(`practice.${mode}.title`)}</span>
-                    </NavLink>
-                  </li>
-                ))}
-              </ul>
-            </>
-          )}
-        </nav>
-        {role === 'student' && (
-          <div className="side-progress">
-            <div className="between">
-              <span>{t('nav.learned')}</span>
-              <b>{t('nav.learnedOf', { learned: stats.learned, total: stats.total })}</b>
+      {!focused && (
+        <aside className="sidebar">
+          <div className="side-top">
+            <div className="brand">
+              <span className="cell-icon blue">
+                <Icon name="book" size={18} />
+              </span>
+              <span className="side-label brand-name">{t('app.brand')}</span>
             </div>
-            <div
-              className="mini-bar"
-              role="progressbar"
-              aria-label={t('nav.wordsLearned')}
-              aria-valuemin={0}
-              aria-valuemax={stats.total}
-              aria-valuenow={stats.learned}
+            <button
+              className="icon-btn side-toggle"
+              onClick={() => setCollapsed((c) => !c)}
+              aria-expanded={!collapsed}
+              aria-controls="sidebar-nav"
+              aria-label={collapsed ? t('nav.expand') : t('nav.collapse')}
+              title={collapsed ? t('nav.expand') : t('nav.collapse')}
             >
-              <i style={{ width: `${pct}%` }} />
-            </div>
-            <p className="small-note muted">{t('nav.summary', { count: stats.streak, due: stats.due })}</p>
+              <Icon name="sidebar" size={20} />
+            </button>
           </div>
-        )}
-      </aside>
-
-      <main id="main" ref={mainRef} className={'main' + (inSession ? ' in-session' : '')} tabIndex={-1}>
-        {inSession ? (
-          <h1 className="sr-only">{title}</h1>
-        ) : (
-          <div className="page-head">
-            <h1 className="page-title">{title}</h1>
-            <div className="user-bar">
-              <NavLink
-                to="/settings"
-                className="btn small user-name"
-                aria-label={`${userName} · ${t('nav.settings')}`}
-                title={t('nav.settings')}
-              >
-                <span>{userName}</span>
+          <nav id="sidebar-nav" aria-label={t('nav.main')}>
+            <ul className="side-list" aria-label={t('nav.pages')}>
+              {pages.map(({ to, end, icon, key }) => (
+                <li key={to}>
+                  <NavLink to={to} end={end} className="side-item" title={collapsed ? t(key) : undefined}>
+                    <Icon name={icon} size={20} />
+                    <span className="side-label">{t(key)}</span>
+                  </NavLink>
+                  {/* the four ways to practise are one click away */}
+                  {to === '/practice' && (
+                    <ul className="side-list side-sub">
+                      {PRACTICE.map((p) => (
+                        <li key={p.mode}>
+                          <NavLink
+                            to={`/practice/${p.mode}`}
+                            className="side-item"
+                            title={collapsed ? t(`practice.${p.mode}.title`) : undefined}
+                          >
+                            <span className={'cell-icon sm ' + p.color}>
+                              <Icon name={p.icon} size={15} />
+                            </span>
+                            <span className="side-label">{t(`practice.${p.mode}.title`)}</span>
+                          </NavLink>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </nav>
+          <ul className="side-list side-foot">
+            <li>
+              <NavLink to="/settings" className="side-item" title={t('nav.settings')}>
                 <Icon name="gear" size={20} />
+                <span className="side-label">{t('nav.settings')}</span>
               </NavLink>
+            </li>
+            <li>
               <button
-                className="btn small signout"
+                className="side-item"
                 onClick={() => void supabase?.auth.signOut()}
                 title={t('cloud.signOut')}
               >
-                <Icon name="logout" size={18} />
-                <span className="signout-text">{t('cloud.signOut')}</span>
+                <Icon name="logout" size={20} />
+                <span className="side-label">{t('cloud.signOut')}</span>
               </button>
-            </div>
-          </div>
-        )}
+            </li>
+            {userName && <li className="side-label side-user">{userName}</li>}
+          </ul>
+        </aside>
+      )}
+
+      <main
+        id="main"
+        ref={mainRef}
+        className={'main' + (inSession ? ' in-session' : '') + (wide ? ' wide' : '')}
+        tabIndex={-1}
+      >
+        <h1 className={inSession || (role === 'student' && pathname === '/') ? 'sr-only' : 'fx-title'}>
+          {title}
+        </h1>
         <Outlet />
       </main>
 
-      {!inSession && (
-        <nav className="tabbar" aria-label={t('nav.sections')}>
-          {pages.map(({ to, end, icon, key }) => (
-            <NavLink key={to} to={to} end={end}>
-              <Icon name={icon} size={26} />
-              <span>{t(key)}</span>
-            </NavLink>
-          ))}
-        </nav>
-      )}
+      {tabbar}
     </div>
   )
 }

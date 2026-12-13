@@ -98,13 +98,13 @@ export interface ItemProps {
   dir: Dir
   auto: boolean
   onResult: (ok: boolean, strong?: boolean) => void
-  /** Show the word details inside the exercise (narrow screens); wide screens show them in a side panel. */
-  showInfo?: boolean
-  onReveal?: (revealed: boolean) => void
+  /** Days until the word returns if it is known now; absent while it repeats in this session. */
+  knowInDays?: number
 }
 
 export interface PracticeConfig {
   mode: PracticeMode
+  image: string
   icon: IconName
   color: 'blue' | 'green' | 'orange' | 'purple'
   Item: ComponentType<ItemProps>

@@ -1,5 +1,6 @@
 import { useRef, type ChangeEvent } from 'react'
 import { useTranslation } from 'react-i18next'
+import { SegmentedControl, Switch } from '@mantine/core'
 import { useApp } from '../store'
 import { LOCALES } from '../locales/index'
 import { TRANSLATION_LANGS } from '../domain/words'
@@ -7,7 +8,8 @@ import { directionLabel, languageName } from '../lib/intl'
 import Icon from './Icon'
 import Account from './Account'
 import { useToast } from '../hooks/useToast'
-import { useRole } from '../cloud/role'
+import { useProfile } from '../cloud/role'
+import { Link } from 'react-router-dom'
 import type { Dir, LocaleCode } from '../types'
 
 interface SegProps<T extends string | number> {
@@ -25,19 +27,18 @@ function Seg<T extends string | number>({ label, value, options, onChange }: Seg
       <span className="cell-label" aria-hidden="true">
         {label}
       </span>
-      <div className="seg" role="radiogroup" aria-label={label}>
-        {options.map(([v, text, lang]) => (
-          <button
-            key={String(v)}
-            role="radio"
-            aria-checked={value === v}
-            lang={lang}
-            onClick={() => onChange(v)}
-          >
-            {text}
-          </button>
-        ))}
-      </div>
+      <SegmentedControl
+        aria-label={label}
+        value={String(value)}
+        onChange={(next) => {
+          const found = options.find(([v]) => String(v) === next)
+          if (found) onChange(found[0])
+        }}
+        data={options.map(([v, text, lang]) => ({
+          value: String(v),
+          label: <span lang={lang}>{text}</span>,
+        }))}
+      />
     </fieldset>
   )
 }
@@ -54,13 +55,7 @@ function Toggle({
   return (
     <label className="cell">
       <span className="cell-label">{label}</span>
-      <input
-        type="checkbox"
-        role="switch"
-        className="ios-switch"
-        checked={checked}
-        onChange={(e) => onChange(e.target.checked)}
-      />
+      <Switch checked={checked} onChange={(e) => onChange(e.currentTarget.checked)} />
     </label>
   )
 }
@@ -70,7 +65,8 @@ export default function Settings() {
   const { state, setSet, importData, reset } = useApp()
   const s = state.set
   // a teacher does not practise: only language and reading options apply
-  const student = useRole() === 'student'
+  const { role, admin } = useProfile()
+  const student = role === 'student'
   const file = useRef<HTMLInputElement>(null)
   const toast = useToast()
 
@@ -110,6 +106,11 @@ export default function Settings() {
         <Account />
       </section>
 
+      {admin && (
+        <Link className="link span2" to="/design">
+          {t('nav.design')}
+        </Link>
+      )}
       <section aria-labelledby="h-lang" className="span2">
         <h2 id="h-lang" className="group-h">
           {t('settings.language')}
@@ -135,7 +136,7 @@ export default function Settings() {
       </section>
 
       {student && (
-        <section aria-labelledby="h-study">
+        <section aria-labelledby="h-study" className="fx-tall">
           <h2 id="h-study" className="group-h">
             {t('settings.learning')}
           </h2>
@@ -210,7 +211,7 @@ export default function Settings() {
       </section>
 
       {student && (
-        <section aria-labelledby="h-data" className="span2">
+        <section aria-labelledby="h-data">
           <h2 id="h-data" className="group-h">
             {t('settings.progress')}
           </h2>

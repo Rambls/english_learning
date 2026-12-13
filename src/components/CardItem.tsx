@@ -11,7 +11,7 @@ import type { ItemProps } from '../types'
 import WordInfo from './WordInfo'
 import Icon from './Icon'
 
-export default function CardItem({ i, dir, auto, onResult, showInfo = true, onReveal }: ItemProps) {
+export default function CardItem({ i, dir, auto, onResult, knowInDays }: ItemProps) {
   const { t, i18n } = useTranslation()
   const { lang } = useApp()
   const [flipped, setFlipped] = useState(false)
@@ -22,9 +22,6 @@ export default function CardItem({ i, dir, auto, onResult, showInfo = true, onRe
   useEffect(() => {
     if (auto && dir === 'en') speak(w.en)
   }, [auto, dir, w.en])
-  useEffect(() => {
-    onReveal?.(flipped)
-  }, [flipped, onReveal])
 
   useKeydown((e) => {
     const tag = (e.target as HTMLElement).tagName
@@ -103,7 +100,7 @@ export default function CardItem({ i, dir, auto, onResult, showInfo = true, onRe
             <b className="term" lang={backLang}>
               {answerOf(w, dir, lang)}
             </b>
-            {flipped && showInfo && <WordInfo i={i} />}
+            {flipped && <WordInfo i={i} />}
           </div>
         </div>
       </div>
@@ -114,13 +111,18 @@ export default function CardItem({ i, dir, auto, onResult, showInfo = true, onRe
       </div>
       <div className="row actions dock">
         <button className="btn danger" onClick={() => onResult(false)}>
-          <Icon name="x" size={18} /> {t('card.stillLearning')} <kbd>←</kbd>
+          <span>
+            <Icon name="x" size={18} /> {t('card.stillLearning')}
+          </span>
+          <small>{t('card.backSession')}</small>
         </button>
         <button className="btn success" onClick={() => onResult(true, true)}>
-          <Icon name="check" size={18} /> {t('card.know')} <kbd>→</kbd>
+          <span>
+            <Icon name="check" size={18} /> {t('card.know')}
+          </span>
+          <small>{knowInDays ? t('card.backIn', { count: knowInDays }) : t('card.backSession')}</small>
         </button>
       </div>
-      <p className="muted center small-note keys-help">{t('card.keysHelp', { space: t('keys.space') })}</p>
       <p className="muted center small-note swipe-help">{t('card.swipeHelp')}</p>
     </>
   )

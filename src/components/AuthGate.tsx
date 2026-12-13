@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { cloudEnabled, supabase } from '../cloud/client'
 import { clearWordCache, loadCatalog } from '../cloud/words'
 import { ProfileContext, loadProfile, type Me } from '../cloud/role'
-import LoginPage from './LoginPage'
+import SignedOut from './SignedOut'
 import Skeleton from './Skeleton'
 
 /** Nothing of the app is shown without a signed-in user and the words loaded from the database. */
@@ -23,7 +23,7 @@ export default function AuthGate({ children }: { children: ReactNode }) {
 
   if (!cloudEnabled) return <Screen>{t('gate.notConfigured')}</Screen>
   if (userId === undefined) return <Loading />
-  if (userId === null) return <LoginPage />
+  if (userId === null) return <SignedOut />
   return (
     <Catalog key={userId} userId={userId}>
       {children}

@@ -5,6 +5,9 @@ import ClozeItem from './components/ClozeItem'
 import { CLOZE_POOL } from './domain/cloze'
 import type { PracticeConfig, PracticeMode } from './types'
 
+/** Card backgrounds on Home (Unsplash). */
+const photo = (id: string) => `https://images.unsplash.com/photo-${id}?w=600&q=70&auto=format&fit=crop`
+
 /**
  * Single source of truth for the four practice modes (routes, menus, home list, shortcuts).
  * Titles come from the translations: practice.<mode>.title / practice.<mode>.text.
@@ -13,6 +16,7 @@ import type { PracticeConfig, PracticeMode } from './types'
 export const PRACTICE: PracticeConfig[] = [
   {
     mode: 'cards',
+    image: photo('1456513080510-7bf3a84b82f8'),
     icon: 'layers',
     color: 'blue',
     Item: CardItem,
@@ -25,6 +29,7 @@ export const PRACTICE: PracticeConfig[] = [
   },
   {
     mode: 'quiz',
+    image: photo('1434030216411-0b793f4b4173'),
     icon: 'choice',
     color: 'green',
     Item: QuizItem,
@@ -35,6 +40,7 @@ export const PRACTICE: PracticeConfig[] = [
   },
   {
     mode: 'write',
+    image: photo('1455390582262-044cdead277a'),
     icon: 'edit',
     color: 'orange',
     Item: WriteItem,
@@ -43,6 +49,7 @@ export const PRACTICE: PracticeConfig[] = [
   },
   {
     mode: 'cloze',
+    image: photo('1481627834876-b7833e8f5570'),
     icon: 'gap',
     color: 'purple',
     Item: ClozeItem,

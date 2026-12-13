@@ -1,0 +1,106 @@
+/* How the app's own building blocks use the tokens. Imported after styles.css. */
+
+/* type: calm weight, tight tracking */
+h1,
+h2,
+h3,
+.page-title,
+.today-t,
+.login-hero h1 {
+  letter-spacing: var(--ds-tracking-tight);
+  text-wrap: balance;
+}
+.page-title,
+.login-hero h1 {
+  font-weight: 500;
+}
+h2,
+.h-sm,
+.today-t {
+  font-weight: 600;
+}
+
+/* surfaces: hairlines instead of shadows */
+.card,
+.login-card {
+  border-radius: var(--ds-radius-card);
+}
+.group {
+  border-radius: var(--ds-radius-card);
+  box-shadow: var(--shadow);
+}
+
+/* actions are pills */
+.btn {
+  border-radius: var(--ds-radius-pill);
+  font-weight: 500;
+  transition:
+    background-color var(--ds-motion),
+    transform var(--ds-motion);
+}
+.btn.primary {
+  background: linear-gradient(135deg, #7c4ddf, #5a2fbf);
+  color: #fff;
+}
+.btn.primary:hover {
+  background: var(--ds-brand-strong);
+}
+.side-item,
+.link-chip {
+  border-radius: var(--ds-radius-pill);
+}
+
+/* brand surface: the main call to action of a screen */
+.hero-surface {
+  background: var(--ds-hero);
+  color: #fff;
+  box-shadow: none;
+}
+.hero-surface .muted,
+.hero-surface .streak {
+  color: #fff;
+}
+.hero-surface .btn.primary {
+  background: #fff;
+  color: var(--ds-ink);
+}
+.hero-surface .btn.primary:hover {
+  background: var(--ds-brand-soft);
+}
+.hero-surface .mini-bar {
+  background: rgba(255, 255, 255, 0.28);
+}
+.hero-surface .mini-bar i {
+  background: #fff;
+}
+.hero-surface :focus-visible {
+  outline-color: #fff;
+}
+.login-hero {
+  background: var(--ds-hero);
+}
+
+/* design system page */
+.swatches {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+  gap: 12px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.swatches i {
+  display: block;
+  height: 64px;
+  border-radius: var(--ds-radius-control);
+  box-shadow: inset 0 0 0 1px var(--ds-hairline);
+}
+.swatches code {
+  font-size: 0.8125rem;
+}
+.ds-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}

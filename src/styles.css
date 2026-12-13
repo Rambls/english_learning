@@ -11,10 +11,10 @@
   --fill2: #e3e3e8;
   --blue: #0a449c;
   --blue-soft: #e5eefc;
-  --green: #11521f;
-  --green-bg: #e3f5e8;
-  --red: #961a12;
-  --red-bg: #fdeceb;
+  --green: #0b6b62;
+  --green-bg: #e2f6f3;
+  --red: #b01b5c;
+  --red-bg: #fdeaf2;
   --orange: #8c2400;
   --purple: #6f3590;
   --ring: #1f8f3a;
@@ -32,9 +32,9 @@
 :root[data-contrast='high'] {
   --label2: #000;
   --sep: #000;
-  --blue: #00338a;
-  --green: #0b4519;
-  --red: #7a1009;
+  --blue: #3b1d8a;
+  --green: #06453f;
+  --red: #7c0f3f;
   --bd: #000;
 }
 
@@ -58,13 +58,15 @@ body {
   text-size-adjust: 100%;
   overflow-wrap: break-word;
 }
-button,
-input {
-  font: inherit;
-  color: inherit;
-}
-button {
-  cursor: pointer;
+@layer base {
+  button,
+  input {
+    font: inherit;
+    color: inherit;
+  }
+  button {
+    cursor: pointer;
+  }
 }
 .icon {
   flex: none;
@@ -245,7 +247,7 @@ h2 {
   content: '';
   position: absolute;
   left: 16px;
-  right: 0;
+  right: 16px;
   bottom: 0;
   height: 1px;
   background: var(--sep);
@@ -354,7 +356,7 @@ fieldset.cell {
   color: var(--on);
 }
 .btn.success {
-  background: var(--green);
+  background: var(--blue);
   color: var(--on);
 }
 .btn.danger {
@@ -399,59 +401,18 @@ kbd {
 }
 
 /* головна */
-.hero {
-  display: flex;
+.today-alt {
+  display: inline-flex;
+  flex-wrap: wrap;
+  justify-content: center;
   align-items: center;
-  gap: 22px;
+  min-height: 44px;
+  color: inherit;
+  text-align: center;
 }
-.ring {
-  width: 132px;
-  height: 132px;
-  flex: none;
-}
-.ring-bg {
-  fill: none;
-  stroke: var(--fill2);
-  stroke-width: 12;
-}
-.ring-fg {
-  fill: none;
-  stroke: var(--ring);
-  stroke-width: 12;
-  stroke-linecap: round;
-  transition: stroke-dashoffset 0.8s cubic-bezier(0.2, 0.9, 0.3, 1);
-}
-.ring-n {
-  font-size: 2.25rem;
-  font-weight: 700;
-  fill: var(--label);
-  font-family: var(--font);
-}
-.ring-t {
-  font-size: 0.875rem;
-  fill: var(--label2);
-  font-family: var(--font);
-}
-.hero-side {
-  flex: 1;
-  min-width: 0;
-}
-.legend {
-  list-style: none;
-  margin: 10px 0 0;
-  padding: 0;
-  display: grid;
-  gap: 8px;
-}
-.legend li {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-.legend b {
-  margin-left: auto;
-  padding-left: 16px;
-  font-weight: 600;
+/* rows span the whole card: lift the reading-width limit of list items */
+.home-modes li {
+  max-width: none;
 }
 .dot {
   width: 11px;
@@ -965,66 +926,6 @@ kbd {
 }
 
 /* сегментований контрол і перемикач */
-.seg {
-  display: flex;
-  background: var(--fill2);
-  border-radius: 10px;
-  padding: 2px;
-  gap: 2px;
-  max-width: 100%;
-}
-.seg button {
-  min-height: 40px;
-  border: 0;
-  background: transparent;
-  padding: 4px 12px;
-  border-radius: 8px;
-  font-weight: 500;
-  font-size: 0.9rem;
-  white-space: nowrap;
-}
-.seg button[aria-checked='true'] {
-  background: var(--seg-on);
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18);
-  font-weight: 600;
-}
-.ios-switch {
-  appearance: none;
-  -webkit-appearance: none;
-  position: relative;
-  width: 51px;
-  height: 31px;
-  border-radius: 99px;
-  background: var(--fill2);
-  border: 0;
-  flex: none;
-  transition: background 0.25s;
-  cursor: pointer;
-  margin: 0;
-}
-.ios-switch::after {
-  content: '';
-  position: absolute;
-  top: 2px;
-  left: 2px;
-  width: 27px;
-  height: 27px;
-  border-radius: 50%;
-  background: #fff;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
-  transition: transform 0.25s cubic-bezier(0.2, 0.9, 0.3, 1.1);
-}
-.ios-switch:checked {
-  background: var(--ring);
-}
-.ios-switch:checked::after {
-  transform: translateX(20px);
-}
-.ios-switch:focus-visible {
-  outline: 3px solid var(--focus);
-  outline-offset: 3px;
-  border-radius: 99px;
-}
 
 /* панель вкладок */
 .tabbar {
@@ -1069,21 +970,8 @@ kbd {
   kbd {
     display: none;
   }
-  .hero {
-    gap: 16px;
-  }
-  .ring {
-    width: 116px;
-    height: 116px;
-  }
   .face {
     min-height: 310px;
-  }
-  .cell-field .seg {
-    width: 100%;
-  }
-  .cell-field .seg button {
-    flex: 1;
   }
 }
 @media (hover: none) {
@@ -1154,8 +1042,7 @@ li,
   .opt,
   .chip,
   .cell,
-  .check::before,
-  .ios-switch {
+  .check::before {
     border: 1px solid ButtonText;
   }
 }
@@ -1330,16 +1217,9 @@ li,
     margin: 0 0 24px;
   }
   .home-grid {
-    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr);
     gap: 28px;
     align-items: start;
-  }
-  .hero {
-    gap: 28px;
-  }
-  .ring {
-    width: 150px;
-    height: 150px;
   }
   .session-layout {
     display: grid;
@@ -1674,50 +1554,6 @@ a.btn {
   grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
   gap: 12px;
 }
-
-/* Page title with the user, settings and sign-out at the top right */
-.page-head {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 8px 12px;
-}
-.page-head .page-title {
-  min-width: 0;
-  margin-right: auto;
-}
-.user-bar {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-left: auto;
-  min-width: 0;
-}
-.user-name {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 44px;
-  padding: 0 6px;
-  color: var(--label);
-  font-weight: 600;
-  text-decoration: none;
-  min-width: 0;
-}
-.user-name span {
-  max-width: 14rem;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.user-name[aria-current='page'] {
-  color: var(--blue);
-}
-.user-bar .btn {
-  flex: none;
-  white-space: nowrap;
-}
 .icon-only {
   width: 44px;
   padding: 0;
@@ -1727,23 +1563,8 @@ a.btn {
   background: var(--blue-soft);
 }
 @media (min-width: 1024px) {
-  .user-bar {
-    margin-top: 2px;
-  }
 }
 @media (max-width: 560px) {
-  .page-head .user-bar {
-    order: -1;
-    width: 100%;
-    justify-content: flex-end;
-  }
-  .signout-text {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip: rect(0 0 0 0);
-  }
 }
 
 /* Admin: users */
@@ -1831,23 +1652,7 @@ a.btn {
   justify-items: center;
   padding: 24px 16px 40px;
 }
-.login-lang {
-  display: flex;
-  gap: 4px;
-}
-.login-lang button {
-  min-height: 44px;
-  padding: 0 14px;
-  border: 0;
-  background: transparent;
-  border-radius: 12px;
-  color: var(--label2);
-  font-weight: 600;
-}
-.login-lang button[aria-pressed='true'] {
-  background: var(--blue-soft);
-  color: var(--blue);
-}
+
 .login-card {
   width: 100%;
   max-width: 24rem;
@@ -1863,77 +1668,7 @@ a.btn {
   font-size: 1.5rem;
   text-align: center;
 }
-.btn.google {
-  background: var(--card);
-  color: var(--label);
-  border: 1px solid var(--sep);
-}
-.divider {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin: 0;
-  color: var(--label2);
-  font-size: 0.875rem;
-}
-.divider::before,
-.divider::after {
-  content: '';
-  flex: 1;
-  height: 1px;
-  background: var(--sep);
-}
-.login-tabs button {
-  flex: 1;
-}
-.login-tabs button[aria-pressed='true'] {
-  background: var(--seg-on);
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18);
-  font-weight: 600;
-}
-.field {
-  display: grid;
-  gap: 6px;
-  font-size: 0.95rem;
-  font-weight: 600;
-}
-.field .input {
-  background: var(--fill);
-  box-shadow: none;
-  font-weight: 400;
-}
-.password {
-  position: relative;
-  display: grid;
-}
-.password .input {
-  padding-right: 56px;
-}
-.password .icon-btn {
-  position: absolute;
-  right: 4px;
-  top: 4px;
-  background: transparent;
-  color: var(--label2);
-}
-.password .icon-btn[aria-pressed='true'] {
-  color: var(--blue);
-  background: var(--blue-soft);
-}
-.login-note {
-  margin: 0;
-  border-radius: 12px;
-  padding: 10px 14px;
-  font-size: 0.95rem;
-}
-.login-note.bad {
-  background: var(--red-bg);
-  color: var(--red);
-}
-.login-note.ok {
-  background: var(--green-bg);
-  color: var(--green);
-}
+
 .login-card .btn.wide {
   margin-top: 0;
 }
@@ -2182,4 +1917,25 @@ a.btn {
   background: var(--blue-soft);
   border-color: var(--blue);
   color: var(--blue);
+}
+
+/* Mantine's grey texts are too light for the app's 4.5:1 rule */
+:root {
+  --mantine-color-dimmed: var(--label2) !important;
+  --mantine-color-placeholder: var(--label2) !important;
+}
+
+/* Mantine follows the app's high-contrast setting */
+:root[data-contrast='high'] {
+  --mantine-color-brand-filled: var(--blue);
+  --mantine-color-dimmed: #000;
+  --mantine-color-placeholder: #000;
+}
+.cell-field .mantine-SegmentedControl-root {
+  min-width: 14rem;
+}
+@media (max-width: 480px) {
+  .cell-field .mantine-SegmentedControl-root {
+    width: 100%;
+  }
 }
