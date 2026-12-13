@@ -246,19 +246,19 @@ body {
   height: 56px;
   border-radius: 16px;
 }
-.app .cell-icon.blue {
+:is(.app, .landing) .cell-icon.blue {
   background: #ece5fd;
   color: #5a2fbf;
 }
-.app .cell-icon.green {
+:is(.app, .landing) .cell-icon.green {
   background: #def4f4;
   color: #0b6470;
 }
-.app .cell-icon.orange {
+:is(.app, .landing) .cell-icon.orange {
   background: #e4eafd;
   color: #2f45a8;
 }
-.app .cell-icon.purple {
+:is(.app, .landing) .cell-icon.purple {
   background: #fbe3f1;
   color: #99276b;
 }
@@ -499,7 +499,7 @@ body {
   }
 }
 
-.app .brand .cell-icon.blue {
+:is(.app, .landing) .brand .cell-icon.blue {
   background: var(--ds-brand);
   color: #fff;
 }
