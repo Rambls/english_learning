@@ -5,6 +5,7 @@ import { useApp } from '../store'
 import { LOCALES } from '../locales/index'
 import { TRANSLATION_LANGS } from '../domain/words'
 import { directionLabel, languageName } from '../lib/intl'
+import { inTelegram } from '../lib/telegram'
 import Icon from './Icon'
 import Account from './Account'
 import { useToast } from '../hooks/useToast'
@@ -216,11 +217,14 @@ export default function Settings() {
             {t('settings.progress')}
           </h2>
           <div className="group">
-            <button className="cell cell-btn" onClick={exportData}>
-              <span className="cell-label link-t">
-                <Icon name="download" size={18} /> {t('settings.export')}
-              </span>
-            </button>
+            {/* Telegram's browser cannot save a file */}
+            {!inTelegram() && (
+              <button className="cell cell-btn" onClick={exportData}>
+                <span className="cell-label link-t">
+                  <Icon name="download" size={18} /> {t('settings.export')}
+                </span>
+              </button>
+            )}
             <button className="cell cell-btn" onClick={() => file.current?.click()}>
               <span className="cell-label link-t">
                 <Icon name="upload" size={18} /> {t('settings.import')}

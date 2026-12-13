@@ -2,6 +2,7 @@ import { useEffect, useRef, useSyncExternalStore } from 'react'
 import { useTranslation } from 'react-i18next'
 import Landing from './Landing'
 import LoginPage from './LoginPage'
+import { inTelegram } from '../lib/telegram'
 
 export const LOGIN_HASH = '#/login'
 
@@ -36,5 +37,6 @@ export default function SignedOut() {
     document.querySelector('main')?.focus({ preventScroll: true })
   }, [login])
 
-  return login ? <LoginPage /> : <Landing />
+  // someone who opened the bot already knows what the app is: straight to sign-in
+  return login || inTelegram() ? <LoginPage /> : <Landing />
 }

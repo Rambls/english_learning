@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Alert, Button, Divider, PasswordInput, SegmentedControl, TextInput } from '@mantine/core'
 import { supabase } from '../cloud/client'
+import { inTelegram } from '../lib/telegram'
 import Icon from './Icon'
 import LanguageSwitch from './LanguageSwitch'
 
@@ -91,22 +92,31 @@ export default function LoginPage() {
       </section>
 
       <section className="login-panel">
-        <a className="lp-back" href="#/">
-          <Icon name="left" size={18} /> {t('landing.back')}
-        </a>
+        {!inTelegram() && (
+          <a className="lp-back" href="#/">
+            <Icon name="left" size={18} /> {t('landing.back')}
+          </a>
+        )}
         <LanguageSwitch />
 
         <form className="login-card" onSubmit={(e) => void submit(e)}>
           <h2>{creating ? t('cloud.createTitle') : t('login.welcome')}</h2>
 
-          {fromFile ? (
-            <p className="muted small-note">{t('cloud.googleNeedsSite')}</p>
+          {/* Google refuses to sign in from the browser built into Telegram */}
+          {inTelegram() ? (
+            <p className="muted small-note">{t('login.telegram')}</p>
           ) : (
-            <Button variant="default" leftSection={<GoogleMark />} onClick={() => void google()}>
-              {t('cloud.google')}
-            </Button>
+            <>
+              {fromFile ? (
+                <p className="muted small-note">{t('cloud.googleNeedsSite')}</p>
+              ) : (
+                <Button variant="default" leftSection={<GoogleMark />} onClick={() => void google()}>
+                  {t('cloud.google')}
+                </Button>
+              )}
+              <Divider label={t('cloud.or')} labelPosition="center" />
+            </>
           )}
-          <Divider label={t('cloud.or')} labelPosition="center" />
 
           <SegmentedControl
             value={creating ? 'create' : 'signin'}

@@ -34,6 +34,7 @@ import { CloudProvider } from './cloud/CloudProvider'
 import AuthGate from './components/AuthGate'
 import ErrorBoundary from './components/ErrorBoundary'
 import App from './App'
+import { startTelegram } from './lib/telegram'
 import './design/fonts.css'
 import './styles.css'
 import './design/tokens.css'
@@ -44,21 +45,26 @@ import './design/app.css'
 const root = document.getElementById('root')
 if (!root) throw new Error('#root element not found')
 
-createRoot(root).render(
-  <StrictMode>
-    <MantineProvider theme={theme} forceColorScheme="light">
-      <ErrorBoundary>
-        {/* words are loaded from the database before anything else is mounted */}
-        <AuthGate>
-          <HashRouter>
-            <AppProvider>
-              <CloudProvider>
-                <App />
-              </CloudProvider>
-            </AppProvider>
-          </HashRouter>
-        </AuthGate>
-      </ErrorBoundary>
-    </MantineProvider>
-  </StrictMode>,
-)
+const app = createRoot(root)
+
+// inside Telegram the launch data has to be read before the router takes over the address
+void startTelegram().then(() => {
+  app.render(
+    <StrictMode>
+      <MantineProvider theme={theme} forceColorScheme="light">
+        <ErrorBoundary>
+          {/* words are loaded from the database before anything else is mounted */}
+          <AuthGate>
+            <HashRouter>
+              <AppProvider>
+                <CloudProvider>
+                  <App />
+                </CloudProvider>
+              </AppProvider>
+            </HashRouter>
+          </AuthGate>
+        </ErrorBoundary>
+      </MantineProvider>
+    </StrictMode>,
+  )
+})

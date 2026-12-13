@@ -308,7 +308,8 @@
     "welcome": "Welcome back",
     "invalid": "Wrong email or password.",
     "exists": "An account with this email already exists.",
-    "showPassword": "Show password"
+    "showPassword": "Show password",
+    "telegram": "Google sign-in does not work inside Telegram. Use your email and password."
   },
   "toast": {
     "sent_one": "{{count}} word sent",

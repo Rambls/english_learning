@@ -6,6 +6,7 @@ import Icon, { type IconName } from './Icon'
 import { useProfile, type Role } from '../cloud/role'
 import { useCloud } from '../cloud/CloudProvider'
 import { supabase } from '../cloud/client'
+import { useTelegramBack } from '../hooks/useTelegramBack'
 
 interface Page {
   to: string
@@ -66,6 +67,7 @@ export default function Shell() {
   const { role, name, admin } = useProfile()
   const { user } = useCloud()
   const userName = name || user?.email || ''
+  useTelegramBack()
   const pages: Page[] = admin
     ? [...PAGES[role], { to: '/users', icon: 'users', key: 'nav.users' }]
     : PAGES[role]
