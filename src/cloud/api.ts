@@ -80,15 +80,15 @@ export async function saveUserData(userId: string, data: unknown): Promise<void>
   )
 }
 
-/** Assignments I sent or received, newest first. */
-export async function fetchAssignments(): Promise<CloudAssignment[]> {
-  return unwrap(
-    await db()
-      .from('assignments')
-      .select('id,teacher_id,student_id,words,note,created_at,assignment_results(word,ok,miss)')
-      .order('created_at', { ascending: false })
-      .limit(20),
-  ) as CloudAssignment[]
+/** Assignments I sent or received, newest first; optionally only those of one student. */
+export async function fetchAssignments(studentId?: string): Promise<CloudAssignment[]> {
+  let query = db()
+    .from('assignments')
+    .select('id,teacher_id,student_id,words,note,created_at,assignment_results(word,ok,miss)')
+    .order('created_at', { ascending: false })
+    .limit(50)
+  if (studentId) query = query.eq('student_id', studentId)
+  return unwrap(await query) as CloudAssignment[]
 }
 
 export async function sendAssignment(studentId: string, words: string[], note: string): Promise<void> {
@@ -105,7 +105,7 @@ export interface AdminUser {
   user_name: string
   user_role: 'teacher' | 'student'
   user_is_admin: boolean
-  teacher_id: string | null
+  teacher_ids: string[]
   last_sign_in: string | null
 }
 
@@ -114,12 +114,16 @@ export async function adminListUsers(): Promise<AdminUser[]> {
   return unwrap(await db().rpc('admin_list_users')) as AdminUser[]
 }
 
-export async function adminSetTeacher(userId: string): Promise<void> {
-  unwrap(await db().rpc('admin_set_teacher', { target: userId }))
+export async function adminSetRole(userId: string, role: 'teacher' | 'student'): Promise<void> {
+  unwrap(await db().rpc('admin_set_role', { target: userId, new_role: role }))
 }
 
-export async function adminSetStudent(userId: string): Promise<void> {
-  unwrap(await db().rpc('admin_set_student', { target: userId }))
+export async function adminLink(teacher: string, student: string): Promise<void> {
+  unwrap(await db().rpc('admin_link', { teacher, student }))
+}
+
+export async function adminUnlink(teacher: string, student: string): Promise<void> {
+  unwrap(await db().rpc('admin_unlink', { teacher, student }))
 }
 
 export async function saveResult(

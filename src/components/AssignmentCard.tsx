@@ -2,12 +2,12 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { WORDS, nativeOf } from '../domain/words'
-import { resolveWords } from '../domain/assignment'
+import { latestPerTeacher, pickAssignment, resolveWords } from '../domain/assignment'
 import { keyOf } from '../domain/wordlist'
 import { CLOZE_POOL } from '../domain/cloze'
 import { acceptAssignment, loadAssignment, removeAssignment } from '../assignmentStore'
 import { useCloud } from '../cloud/CloudProvider'
-import { fetchAssignments } from '../cloud/api'
+import { fetchAssignments, fetchPeople, type CloudAssignment } from '../cloud/api'
 import { PRACTICE } from '../practice'
 import { useApp } from '../store'
 import Icon from './Icon'
@@ -21,22 +21,35 @@ export default function AssignmentCard() {
   const [assignment, setAssignment] = useState(loadAssignment)
   const userId = user?.id
 
+  // the newest assignment of each teacher; the student may switch between them
+  const [offered, setOffered] = useState<CloudAssignment[]>([])
+  const [teachers, setTeachers] = useState<Record<string, string>>({})
+
+  const take = (next: CloudAssignment) => {
+    const results = Object.fromEntries(
+      next.assignment_results.map((r) => [keyOf(r.word), { ok: r.ok, miss: r.miss }]),
+    )
+    acceptAssignment({ words: next.words, note: next.note }, next.id, results)
+    setAssignment(loadAssignment())
+  }
+
   useEffect(() => {
     if (!userId) return
     let cancelled = false
-    fetchAssignments()
-      .then((all) => {
+    Promise.all([fetchPeople(userId), fetchAssignments(userId)])
+      .then(([people, all]) => {
         if (cancelled) return
-        const latest = all.find((a) => a.student_id === userId)
+        const latest = latestPerTeacher(
+          all,
+          people.teachers.map((p) => p.id),
+        )
+        setTeachers(Object.fromEntries(people.teachers.map((p) => [p.id, p.name])))
+        setOffered(latest)
         const local = loadAssignment()
-        if (!latest) {
+        const next = pickAssignment(latest, local)
+        if (!next) {
           if (local) removeAssignment()
-        } else if (local?.cloudId !== latest.id) {
-          const results = Object.fromEntries(
-            latest.assignment_results.map((r) => [keyOf(r.word), { ok: r.ok, miss: r.miss }]),
-          )
-          acceptAssignment({ words: latest.words, note: latest.note }, latest.id, results)
-        }
+        } else if (next.id !== local?.cloudId) take(next)
         setAssignment(loadAssignment())
       })
       .catch(() => {
@@ -71,6 +84,21 @@ export default function AssignmentCard() {
         </h2>
         <span className="muted">{t('assignment.progress', { done, total: found.length })}</span>
       </div>
+      {offered.length > 1 && (
+        <div className="user-links" role="group" aria-label={t('assignment.from')}>
+          <span className="muted small-note">{t('assignment.from')}</span>
+          {offered.map((a) => (
+            <button
+              key={a.id}
+              className="chip"
+              aria-pressed={a.id === assignment.cloudId}
+              onClick={() => take(a)}
+            >
+              {teachers[a.teacher_id] || t('admin.teacher')}
+            </button>
+          ))}
+        </div>
+      )}
       {assignment.note && <p className="note">{assignment.note}</p>}
       <ul className="picked">
         {found.map((i) => (

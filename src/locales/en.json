@@ -20,7 +20,7 @@
     "summary_one": "{{count}} day streak · {{due}} due for review",
     "summary_other": "{{count}} day streak · {{due}} due for review",
     "account": "Account",
-    "student": "Student",
+    "student": "Students",
     "assign": "Assign words",
     "users": "Users"
   },
@@ -222,7 +222,8 @@
     "progress": "Done: {{done}} of {{total}}",
     "done": "Done",
     "reportLine": "correct {{ok}}, mistakes {{miss}}",
-    "none": "Your teacher has not assigned any words yet."
+    "none": "Your teacher has not assigned any words yet.",
+    "from": "From:"
   },
   "cloud": {
     "notConfigured": "This copy of the app has no server. Your progress stays on this device.",
@@ -252,8 +253,8 @@
       "teacher": "Role: teacher",
       "student": "Role: student"
     },
-    "yourStudent": "Your student: {{name}}",
-    "yourTeacher": "Your teacher: {{name}}"
+    "yourStudent": "Your students: {{name}}",
+    "yourTeacher": "Your teachers: {{name}}"
   },
   "gate": {
     "loading": "Loading…",
@@ -285,8 +286,12 @@
     "student": "Student",
     "makeTeacher": "Make teacher",
     "makeStudent": "Make student",
-    "confirmTeacher": "Make {{name}} the teacher? The current teacher becomes a student.",
-    "noTeacher": "Choose a teacher first, then the student."
+    "noTeacher": "Make someone a teacher first.",
+    "noStudents": "No students yet",
+    "teachers": "Teachers:",
+    "teachersOf": "Teachers of {{name}}",
+    "confirmRole": "Change the role of {{name}}? Their current teacher-student links will be removed.",
+    "students": "Students: {{name}}"
   },
   "login": {
     "tagline": "Learn English words that stay with you",
@@ -305,7 +310,9 @@
     "nameSaved": "Name saved",
     "teacher": "{{name}} is now the teacher",
     "student": "{{name}} is now the student",
-    "reset": "Progress cleared"
+    "reset": "Progress cleared",
+    "linked": "{{teacher}} now teaches {{student}}",
+    "unlinked": "{{teacher}} no longer teaches {{student}}"
   },
   "empty": {
     "chooseStudent": "Choose a student",

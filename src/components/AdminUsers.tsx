@@ -1,11 +1,13 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { adminListUsers, adminSetStudent, adminSetTeacher, type AdminUser } from '../cloud/api'
+import { adminLink, adminListUsers, adminSetRole, adminUnlink, type AdminUser } from '../cloud/api'
 import { useCloud } from '../cloud/CloudProvider'
 import { useToast } from '../hooks/useToast'
 import Skeleton from './Skeleton'
 
-/** Administrator: all accounts, and who is the teacher and the student. */
+const nameOf = (u: AdminUser) => u.user_name || u.user_email
+
+/** Administrator: all accounts, their roles, and which teachers lead which students. */
 export default function AdminUsers() {
   const { t, i18n } = useTranslation()
   const { user } = useCloud()
@@ -44,10 +46,21 @@ export default function AdminUsers() {
     }
   }
 
-  const teacher = users?.find((u) => u.user_role === 'teacher')
-  const nameOf = (u: AdminUser) => u.user_name || u.user_email
+  const teachers = users?.filter((u) => u.user_role === 'teacher') ?? []
+  const studentsOf = (id: string) => users?.filter((u) => u.teacher_ids.includes(id)) ?? []
   const when = (at: string) =>
     new Intl.DateTimeFormat(i18n.language, { dateStyle: 'medium', timeStyle: 'short' }).format(Date.parse(at))
+
+  const setRole = (u: AdminUser) => {
+    const role = u.user_role === 'teacher' ? 'student' : 'teacher'
+    const losesLinks = role === 'student' ? studentsOf(u.user_id).length > 0 : u.teacher_ids.length > 0
+    if (losesLinks && !confirm(t('admin.confirmRole', { name: nameOf(u) }))) return
+    void change(
+      () => adminSetRole(u.user_id, role),
+      u.user_id === user?.id,
+      t(role === 'teacher' ? 'toast.teacher' : 'toast.student', { name: nameOf(u) }),
+    )
+  }
 
   return (
     <div className="stack">
@@ -59,8 +72,7 @@ export default function AdminUsers() {
           <ul className="group users">
             {users.map((u) => {
               const isTeacher = u.user_role === 'teacher'
-              const isStudent = !!teacher && u.teacher_id === teacher.user_id
-              const self = u.user_id === user?.id
+              const students = isTeacher ? studentsOf(u.user_id) : []
               return (
                 <li key={u.user_id} className="cell user-row">
                   <span className="cell-text">
@@ -74,47 +86,62 @@ export default function AdminUsers() {
                   </span>
                   <span className="user-tags">
                     {u.user_is_admin && <span className="lvl">{t('admin.admin')}</span>}
-                    {isTeacher && <span className="lvl learned">{t('admin.teacher')}</span>}
-                    {isStudent && <span className="lvl learning">{t('admin.student')}</span>}
+                    <span className={'lvl ' + (isTeacher ? 'learned' : 'learning')}>
+                      {t(isTeacher ? 'admin.teacher' : 'admin.student')}
+                    </span>
                   </span>
                   <span className="user-actions">
-                    {!isTeacher && (
-                      <button
-                        className="btn small"
-                        disabled={busy}
-                        onClick={() => {
-                          if (confirm(t('admin.confirmTeacher', { name: nameOf(u) })))
-                            void change(
-                              () => adminSetTeacher(u.user_id),
-                              self || teacher?.user_id === user?.id,
-                              t('toast.teacher', { name: nameOf(u) }),
-                            )
-                        }}
-                      >
-                        {t('admin.makeTeacher')}
-                      </button>
-                    )}
-                    {!isTeacher && !isStudent && (
-                      <button
-                        className="btn small"
-                        disabled={busy || !teacher}
-                        onClick={() =>
-                          void change(
-                            () => adminSetStudent(u.user_id),
-                            false,
-                            t('toast.student', { name: nameOf(u) }),
-                          )
-                        }
-                      >
-                        {t('admin.makeStudent')}
-                      </button>
-                    )}
+                    <button className="btn small" disabled={busy} onClick={() => setRole(u)}>
+                      {t(isTeacher ? 'admin.makeStudent' : 'admin.makeTeacher')}
+                    </button>
                   </span>
+
+                  {isTeacher ? (
+                    <p className="user-links muted small-note">
+                      {students.length
+                        ? t('admin.students', { name: students.map(nameOf).join(', ') })
+                        : t('admin.noStudents')}
+                    </p>
+                  ) : (
+                    <div
+                      className="user-links"
+                      role="group"
+                      aria-label={t('admin.teachersOf', { name: nameOf(u) })}
+                    >
+                      <span className="muted small-note">{t('admin.teachers')}</span>
+                      {teachers.length === 0 && (
+                        <span className="muted small-note">{t('admin.noTeacher')}</span>
+                      )}
+                      {teachers.map((teacher) => {
+                        const linked = u.teacher_ids.includes(teacher.user_id)
+                        return (
+                          <button
+                            key={teacher.user_id}
+                            className="chip"
+                            aria-pressed={linked}
+                            disabled={busy}
+                            onClick={() =>
+                              void change(
+                                () => (linked ? adminUnlink : adminLink)(teacher.user_id, u.user_id),
+                                false,
+                                t(linked ? 'toast.unlinked' : 'toast.linked', {
+                                  teacher: nameOf(teacher),
+                                  student: nameOf(u),
+                                }),
+                              )
+                            }
+                          >
+                            {linked ? '✓ ' : '+ '}
+                            {nameOf(teacher)}
+                          </button>
+                        )
+                      })}
+                    </div>
+                  )}
                 </li>
               )
             })}
           </ul>
-          {!teacher && <p className="group-f">{t('admin.noTeacher')}</p>}
         </>
       )}
     </div>

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { useCloud } from '../cloud/CloudProvider'
 import {
@@ -27,6 +27,8 @@ export default function TeacherDashboard() {
   const { admin } = useProfile()
   const toast = useToast()
   const [students, setStudents] = useState<Profile[] | null>(null)
+  const [params, setParams] = useSearchParams()
+  const [chosen] = useState(() => params.get('student'))
   const [student, setStudent] = useState('')
   const [stats, setStats] = useState<StudentStats | null>(null)
   const [assignments, setAssignments] = useState<CloudAssignment[]>([])
@@ -38,22 +40,23 @@ export default function TeacherDashboard() {
     fetchPeople(userId)
       .then((p) => {
         setStudents(p.students)
-        setStudent(p.students[0]?.id ?? '')
+        setStudent((p.students.find((s) => s.id === chosen) ?? p.students[0])?.id ?? '')
       })
       .catch(() => setError(true))
-  }, [userId])
+  }, [userId, chosen])
 
   const load = useCallback(async () => {
     if (!student) return
     try {
-      const [rows, all] = await Promise.all([fetchProgress(student), fetchAssignments()])
+      const [rows, all] = await Promise.all([fetchProgress(student), fetchAssignments(student)])
       setStats(studentStats(rows, WORDS.length))
-      setAssignments(all.filter((a) => a.student_id === student))
+      // a student may have other teachers: show only what I sent
+      setAssignments(all.filter((a) => a.teacher_id === userId))
       setError(false)
     } catch {
       setError(true)
     }
-  }, [student])
+  }, [student, userId])
 
   useEffect(() => {
     void load()
@@ -87,7 +90,10 @@ export default function TeacherDashboard() {
             className="input small"
             aria-label={t('cloud.student')}
             value={student}
-            onChange={(e) => setStudent(e.target.value)}
+            onChange={(e) => {
+              setStudent(e.target.value)
+              setParams({ student: e.target.value }, { replace: true })
+            }}
           >
             {students.map((s) => (
               <option key={s.id} value={s.id}>
@@ -102,7 +108,7 @@ export default function TeacherDashboard() {
           {stats?.lastActive ? t('dash.lastActive', { when: when(stats.lastActive) }) : t('dash.notActive')}
         </p>
         <div className="row left">
-          <Link className="btn primary" to="/assign">
+          <Link className="btn primary" to={`/assign?student=${student}`}>
             {t('nav.assign')}
           </Link>
           <button className="btn" onClick={() => void load()}>
@@ -151,7 +157,7 @@ export default function TeacherDashboard() {
         <h2 className="h-sm">{t('cloud.sentList')}</h2>
         {assignments.length === 0 && (
           <Empty icon="book" title={t('dash.noAssignments')}>
-            <Link className="btn primary" to="/assign">
+            <Link className="btn primary" to={`/assign?student=${student}`}>
               {t('nav.assign')}
             </Link>
           </Empty>

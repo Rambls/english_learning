@@ -2159,3 +2159,27 @@ a.btn {
 .dash-stats {
   grid-template-columns: repeat(auto-fit, minmax(7.5rem, 1fr));
 }
+
+/* Links between teachers and students */
+.user-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  margin: 0;
+}
+.chip {
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 22px;
+  border: 1px solid var(--sep);
+  background: var(--card);
+  color: var(--label);
+  font-weight: 600;
+}
+.chip[aria-pressed='true'] {
+  background: var(--blue-soft);
+  border-color: var(--blue);
+  color: var(--blue);
+}

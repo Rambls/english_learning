@@ -41,3 +41,36 @@ export function resolveWords(list: readonly Word[], names: readonly string[]) {
   }
   return { found, missing }
 }
+
+interface SentAssignment {
+  teacher_id: string
+  created_at: string
+}
+
+/** The newest assignment of each current teacher, newest first. `all` must already be newest first. */
+export function latestPerTeacher<T extends SentAssignment>(
+  all: readonly T[],
+  teachers: readonly string[],
+): T[] {
+  const seen = new Set<string>()
+  return all.filter((a) => {
+    if (!teachers.includes(a.teacher_id) || seen.has(a.teacher_id)) return false
+    seen.add(a.teacher_id)
+    return true
+  })
+}
+
+/**
+ * Which assignment the student works on: the one they were on, unless something newer has arrived
+ * since they took it (or it is no longer offered).
+ */
+export function pickAssignment<T extends SentAssignment & { id: string }>(
+  offered: readonly T[],
+  current: { cloudId?: string; acceptedAt: number } | null,
+): T | null {
+  const newest = offered[0]
+  if (!newest) return null
+  const kept = offered.find((a) => a.id === current?.cloudId)
+  if (!kept || !current) return newest
+  return Date.parse(newest.created_at) > current.acceptedAt ? newest : kept
+}

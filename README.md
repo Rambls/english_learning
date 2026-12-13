@@ -60,25 +60,21 @@ progress    { cards: { [wordIndex]: { b: box 0-5, d: nextReviewTs, w: mistakes }
               log: { "YYYY-MM-DD": answers }, mem: { [wordIndex]: "association" }, set: { …settings } }
 ```
 
-## Roles: teacher and student
+## Roles: teachers and students
 
-Every account is a **student** by default. There is one teacher, linked to one student. Set the pair once, after both
-have signed in, in Supabase → SQL Editor:
-
-```sql
-select public.setup_pair('teacher@example.com', 'student@example.com');
-```
-
-Do not commit real email addresses. Roles and links cannot be changed from the app.
-
-- **Teacher:** sees the student's progress and difficult words, assigns up to five words, sees results, deletes assignments.
-- **Student:** sees the assigned words on Home automatically and practises them; results are sent back.
-
-Code: `src/components/TeacherDashboard.tsx`, `Teacher.tsx` (assigning), `AssignmentCard.tsx`, `src/cloud/role.ts`.
+Every account is a **student** by default. Links are many-to-many: a teacher leads any number of students, and a
+student may have several teachers.
 
 **Owner / administrator.** A flag on top of the role. Grant it once, after that account has signed in
-(SQL Editor): `select public.make_admin('owner@example.com');`. The owner gets a **Users** page: all accounts,
-and buttons to choose the teacher and the student, so `setup_pair` is only needed without the UI.
+(Supabase → SQL Editor): `select public.make_admin('owner@example.com');`. The owner gets a **Users** page to make
+accounts teachers or students and to link them. Without the UI, `select public.setup_pair('teacher@example.com',
+'student@example.com');` adds one link. Do not commit real email addresses.
+
+- **Teacher:** picks a student, sees their progress and difficult words, assigns up to five words (chosen or random),
+  sees results, deletes own assignments. Teachers do not see each other's assignments.
+- **Student:** sees the newest words of each teacher on Home and practises them; results are sent back.
+
+Code: `src/components/AdminUsers.tsx`, `TeacherDashboard.tsx`, `Teacher.tsx`, `AssignmentCard.tsx`, `src/cloud/role.ts`.
 
 ## Server: accounts, sync and assignments (Supabase)
 

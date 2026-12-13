@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { WORDS, nativeOf } from '../domain/words'
 import { norm, shuffle } from '../domain/srs'
@@ -24,6 +24,8 @@ export default function Teacher() {
   const [picked, setPicked] = useState<number[]>([])
   const [note, setNote] = useState('')
   const [students, setStudents] = useState<Profile[] | null>(null)
+  const [params] = useSearchParams()
+  const [chosen] = useState(() => params.get('student'))
   const [student, setStudent] = useState('')
   const [busy, setBusy] = useState(false)
   const [failed, setFailed] = useState(false)
@@ -34,10 +36,10 @@ export default function Teacher() {
     fetchPeople(userId)
       .then((p) => {
         setStudents(p.students)
-        setStudent(p.students[0]?.id ?? '')
+        setStudent((p.students.find((s) => s.id === chosen) ?? p.students[0])?.id ?? '')
       })
       .catch(() => setFailed(true))
-  }, [userId])
+  }, [userId, chosen])
 
   const matches = useMemo(() => {
     const needle = norm(query)
@@ -63,7 +65,7 @@ export default function Teacher() {
         note.trim(),
       )
       toast(t('toast.sent', { count: picked.length }))
-      navigate('/')
+      navigate(`/?student=${student}`)
     } catch {
       setFailed(true)
       setBusy(false)

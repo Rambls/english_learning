@@ -107,7 +107,7 @@ describe('database access rules', () => {
     ).rejects.toThrow(/row-level security/)
   })
 
-  it('sets up one teacher and one student as administrator', async () => {
+  it('sets up a teacher and a student as administrator', async () => {
     await expect(db.query(`select setup_pair('nobody@x.test', 'student@x.test')`)).rejects.toThrow(
       /not signed in/,
     )
@@ -169,8 +169,9 @@ describe('administrator', () => {
     await expect(as(STRANGER, `select make_admin('other@x.test')`)).rejects.toThrow(/permission denied/)
     await expect(as(STRANGER, `update profiles set is_admin = true`)).rejects.toThrow(/permission denied/)
     await expect(as(STRANGER, 'select * from admin_list_users()')).rejects.toThrow(/not-admin/)
-    await expect(as(STRANGER, `select admin_set_teacher('${STRANGER}')`)).rejects.toThrow(/not-admin/)
-    await expect(as(TEACHER, `select admin_set_student('${STRANGER}')`)).rejects.toThrow(/not-admin/)
+    await expect(as(STRANGER, `select admin_set_role('${STRANGER}', 'teacher')`)).rejects.toThrow(/not-admin/)
+    await expect(as(TEACHER, `select admin_link('${TEACHER}', '${STRANGER}')`)).rejects.toThrow(/not-admin/)
+    await expect(as(TEACHER, `select admin_unlink('${TEACHER}', '${STUDENT}')`)).rejects.toThrow(/not-admin/)
     await expect(as(null, 'select * from admin_list_users()')).rejects.toThrow(/permission denied/)
   })
 
@@ -180,17 +181,58 @@ describe('administrator', () => {
     expect(rows.map((r) => r.user_email).sort()).toEqual(['other@x.test', 'student@x.test', 'teacher@x.test'])
   })
 
-  it('moves the teacher role and keeps the linked student', async () => {
-    await as(STRANGER, `select admin_set_teacher('${STRANGER}')`)
-    expect(await roles()).toEqual({ 'Google User': 'teacher', Olena: 'student', Vlad: 'student' })
+  const links = () =>
+    db
+      .query<{ pair: string }>(
+        `select t.name || '>' || s.name pair from teacher_students l
+         join profiles t on t.id = l.teacher_id join profiles s on s.id = l.student_id order by 1`,
+      )
+      .then((r) => r.rows.map((x) => x.pair))
+
+  it('allows several teachers, each with several students', async () => {
+    const SECOND = '00000000-0000-0000-0000-00000000000d'
+    await db.exec(`insert into auth.users (id, raw_user_meta_data, email)
+      values ('${SECOND}', '{"name":"Ivan"}', 'ivan@x.test')`)
+    await as(STRANGER, `select admin_set_role('${STRANGER}', 'teacher')`)
+    expect(await roles()).toMatchObject({ Olena: 'teacher', 'Google User': 'teacher' })
+
+    await as(STRANGER, `select admin_link('${STRANGER}', '${STUDENT}')`) // second teacher of Vlad
+    await as(STRANGER, `select admin_link('${TEACHER}', '${SECOND}')`) // second student of Olena
+    await as(STRANGER, `select admin_link('${TEACHER}', '${SECOND}')`) // repeating is harmless
+    expect(await links()).toEqual(['Google User>Vlad', 'Olena>Ivan', 'Olena>Vlad'])
+
+    // both teachers see Vlad, and each sees only their own assignments
+    expect(await as(TEACHER, 'select word from progress')).toEqual([{ word: 'tall' }])
     expect(await as(STRANGER, 'select word from progress')).toEqual([{ word: 'tall' }])
-    expect(await as(TEACHER, 'select word from progress')).toEqual([])
+    await as(STRANGER, `insert into assignments (student_id, words) values ('${STUDENT}', '{loads}')`)
+    expect(await as(TEACHER, 'select count(*)::int n from assignments')).toEqual([{ n: 1 }])
+    expect(await as(STUDENT, 'select count(*)::int n from assignments')).toEqual([{ n: 2 }])
+
+    const [vlad] = await as<{ teacher_ids: string[] }>(
+      STRANGER,
+      `select teacher_ids from admin_list_users() where user_id = '${STUDENT}'`,
+    )
+    expect([...vlad.teacher_ids].sort()).toEqual([TEACHER, STRANGER])
   })
 
-  it('replaces the student of the teacher', async () => {
-    await expect(as(STRANGER, `select admin_set_student('${STRANGER}')`)).rejects.toThrow(/not-a-student/)
-    await as(STRANGER, `select admin_set_student('${TEACHER}')`)
-    const links = await db.query('select teacher_id, student_id from teacher_students')
-    expect(links.rows).toEqual([{ teacher_id: STRANGER, student_id: TEACHER }])
+  it('links only a teacher with a student, and can remove a link', async () => {
+    await expect(as(STRANGER, `select admin_link('${STUDENT}', '${TEACHER}')`)).rejects.toThrow(
+      /not-a-teacher/,
+    )
+    await expect(as(STRANGER, `select admin_link('${TEACHER}', '${STRANGER}')`)).rejects.toThrow(
+      /not-a-student/,
+    )
+    await as(STRANGER, `select admin_unlink('${STRANGER}', '${STUDENT}')`)
+    expect(await links()).toEqual(['Olena>Ivan', 'Olena>Vlad'])
+    expect(await as(STRANGER, 'select word from progress')).toEqual([])
+  })
+
+  it('drops the links of the old role', async () => {
+    await as(STRANGER, `select admin_set_role('${TEACHER}', 'student')`)
+    expect(await links()).toEqual([])
+    expect(await as(TEACHER, 'select word from progress')).toEqual([])
+    await expect(as(STRANGER, `select admin_set_role('${TEACHER}', 'boss')`)).rejects.toThrow(
+      /check constraint/,
+    )
   })
 })
