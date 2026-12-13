@@ -32,6 +32,8 @@ export function buildQueue(
 export const norm = (s: string): string =>
   s
     .toLowerCase()
+    // phones type curly apostrophes: "don’t" must equal "don't"
+    .replace(/[\u2018\u2019\u02bc\u00b4`]/g, "'")
     .replace(/[^a-z0-9Ѐ-ӿ' ]/g, ' ')
     .replace(/\s+/g, ' ')
     .trim()

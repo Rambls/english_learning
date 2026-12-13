@@ -57,3 +57,9 @@ describe('buildQueue', () => {
     expect(buildQueue(all, 5, null, NOW)).toHaveLength(5)
   })
 })
+
+describe('typed apostrophes', () => {
+  it('accepts the curly apostrophe of phone keyboards', () => {
+    expect(isCorrect('I don\u2019t mind', "I don't mind")).toBe(true)
+  })
+})

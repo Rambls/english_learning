@@ -74,6 +74,7 @@ export default function ClozeItem({ i, onResult, showInfo = true, onReveal }: It
         lang="en"
         autoComplete="off"
         autoCapitalize="off"
+        autoCorrect="off"
         spellCheck={false}
         onChange={(e) => {
           setVal(e.target.value)
@@ -91,7 +92,7 @@ export default function ClozeItem({ i, onResult, showInfo = true, onReveal }: It
             {st === 'right' ? t('write.correct') : t('write.answer')}: <b>{c.answer}</b>
           </p>
           {showInfo && <WordInfo i={i} />}
-          <button className="btn primary wide dock" onClick={submit}>
+          <button key="next" className="btn primary wide dock" onClick={submit} autoFocus>
             {t('write.next')} <kbd>{t('keys.enter')}</kbd>
           </button>
         </div>

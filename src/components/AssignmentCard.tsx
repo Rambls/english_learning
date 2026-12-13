@@ -90,7 +90,7 @@ export default function AssignmentCard() {
           {offered.map((a) => (
             <button
               key={a.id}
-              className="chip"
+              className="link-chip"
               aria-pressed={a.id === assignment.cloudId}
               onClick={() => take(a)}
             >

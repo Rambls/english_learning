@@ -2169,7 +2169,7 @@ a.btn {
   width: 100%;
   margin: 0;
 }
-.chip {
+.link-chip {
   min-height: 44px;
   padding: 0 14px;
   border-radius: 22px;
@@ -2178,7 +2178,7 @@ a.btn {
   color: var(--label);
   font-weight: 600;
 }
-.chip[aria-pressed='true'] {
+.link-chip[aria-pressed='true'] {
   background: var(--blue-soft);
   border-color: var(--blue);
   color: var(--blue);

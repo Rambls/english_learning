@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { useCloud } from '../cloud/CloudProvider'
@@ -34,6 +34,8 @@ export default function TeacherDashboard() {
   const [assignments, setAssignments] = useState<CloudAssignment[]>([])
   const [error, setError] = useState(false)
   const userId = user?.id
+  // answers for a student who is no longer selected are ignored
+  const shown = useRef(student)
 
   useEffect(() => {
     if (!userId) return
@@ -47,8 +49,10 @@ export default function TeacherDashboard() {
 
   const load = useCallback(async () => {
     if (!student) return
+    shown.current = student
     try {
       const [rows, all] = await Promise.all([fetchProgress(student), fetchAssignments(student)])
+      if (shown.current !== student) return
       setStats(studentStats(rows, WORDS.length))
       // a student may have other teachers: show only what I sent
       setAssignments(all.filter((a) => a.teacher_id === userId))
@@ -91,6 +95,8 @@ export default function TeacherDashboard() {
             aria-label={t('cloud.student')}
             value={student}
             onChange={(e) => {
+              setStats(null)
+              setAssignments([])
               setStudent(e.target.value)
               setParams({ student: e.target.value }, { replace: true })
             }}
@@ -174,6 +180,7 @@ export default function TeacherDashboard() {
                       void deleteAssignment(a.id)
                         .then(load)
                         .then(() => toast(t('toast.deleted')))
+                        .catch(() => alert(t('cloud.failed')))
                   }}
                 >
                   {t('dash.delete')}

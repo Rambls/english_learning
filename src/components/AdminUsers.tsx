@@ -117,7 +117,7 @@ export default function AdminUsers() {
                         return (
                           <button
                             key={teacher.user_id}
-                            className="chip"
+                            className="link-chip"
                             aria-pressed={linked}
                             disabled={busy}
                             onClick={() =>
