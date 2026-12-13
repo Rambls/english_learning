@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { DEFAULT_SET } from '../domain/progress'
-import { memByIndex, memByWord, mergeProfile, same, type Profile } from './profile'
+import { memByIndex, memByWord, mergeProfile, needsRestart, same, stable, type Profile } from './profile'
 
 const make = (patch: Partial<Profile> = {}): Profile => ({
   set: { ...DEFAULT_SET },
@@ -49,5 +49,24 @@ describe('mergeProfile', () => {
   })
   it('compares documents regardless of key order', () => {
     expect(same({ a: 1, b: [{ c: 2, d: 3 }] }, { b: [{ d: 3, c: 2 }], a: 1 })).toBe(true)
+  })
+})
+
+describe('needsRestart', () => {
+  const empty = { added: [], tr: {} }
+  const account = { added: [word('Deny')], tr: {} }
+
+  it('restarts once when another person signs in with imported words, then goes on', () => {
+    // second sign-in on a shared browser: the merged profile is the account, nothing is stored yet
+    const wanted = mergeProfile(null, make(), make({ words: account })).words
+    expect(needsRestart(empty, wanted, null)).toBe(true)
+    // after the restart the words are stored: no second restart
+    expect(needsRestart(wanted, wanted, stable(wanted))).toBe(false)
+  })
+  it('never restarts twice for the same words, even if they could not be stored', () => {
+    expect(needsRestart(empty, account, stable(account))).toBe(false)
+  })
+  it('restarts to drop the previous person’s words', () => {
+    expect(needsRestart(account, empty, null)).toBe(true)
   })
 })

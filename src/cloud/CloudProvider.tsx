@@ -5,11 +5,13 @@ import type { Card } from '../types'
 import { supabase } from './client'
 import { fetchProgress, fetchUserData, removeProgress, saveUserData, upsertProgress } from './api'
 import { diffCards, mergeCards } from './sync'
-import { memByIndex, mergeProfile, same } from './profile'
+import { memByIndex, mergeProfile, needsRestart, same, stable } from './profile'
+import { loadCustomWords, saveCustomWords } from '../customWords'
 import { readLocalProfile, readRemoteProfile, readBase, saveBase, writeLocalExtras } from './profileStore'
 import { EXTRAS_EVENT } from '../assignmentStore'
 
 const OWNER_KEY = 'vocab-cloud-owner'
+const RESTART_KEY = 'vocab-words-restart'
 const DEBOUNCE_MS = 1500
 
 export interface CloudUser {
@@ -78,11 +80,13 @@ export function CloudProvider({ children }: { children: ReactNode }) {
 
         // New imported words: store them and start over, because the word list is read at start-up.
         // Nothing else is saved yet, so associations of those words cannot get lost in between.
-        if (!same(profile.words, local.words)) {
-          writeLocalExtras({ ...local, words: profile.words })
+        if (needsRestart(loadCustomWords(), profile.words, sessionStorage.getItem(RESTART_KEY))) {
+          sessionStorage.setItem(RESTART_KEY, stable(profile.words))
+          saveCustomWords(profile.words)
           window.location.reload()
           return
         }
+        sessionStorage.removeItem(RESTART_KEY)
         await saveUserData(user.id, profile)
         if (cancelled) return
         saveBase(user.id, profile)

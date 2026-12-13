@@ -25,6 +25,14 @@ export function stable(v: unknown): string {
 
 export const same = (a: unknown, b: unknown) => stable(a) === stable(b)
 
+/**
+ * The word list is read at start-up, so different imported words need one restart.
+ * `stored` must be what is on this device right now (not a blanked view of it), and `restartedFor`
+ * what the previous restart was for: the same words never restart the app twice.
+ */
+export const needsRestart = (stored: CustomWords, wanted: CustomWords, restartedFor: string | null) =>
+  !same(stored, wanted) && restartedFor !== stable(wanted)
+
 export function memByWord(mem: ProgressState['mem'], words: readonly Word[]): Profile['mem'] {
   const out: Profile['mem'] = {}
   for (const [i, text] of Object.entries(mem)) {
