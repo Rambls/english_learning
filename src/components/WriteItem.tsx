@@ -72,18 +72,18 @@ export default function WriteItem({ i, dir, onResult, showInfo = true, onReveal 
       />
       <div role="alert">{st === 'wrong' && <p className="bad-t center">{t('write.tryAgain')}</p>}</div>
       {finished ? (
-        <div className="panel feedback" role="status">
+        <div className={'panel feedback ' + (st === 'right' ? 'good' : 'bad')} role="status">
           <p className={st === 'right' ? 'ok-t' : 'bad-t'}>
             <Icon name={st === 'right' ? 'check' : 'eye'} size={18} />{' '}
             {st === 'right' ? t('write.correct') : t('write.answer')}: <b>{ans}</b>
           </p>
           {showInfo && <WordInfo i={i} />}
-          <button className="btn primary wide" onClick={submit}>
+          <button className="btn primary wide dock" onClick={submit}>
             {t('write.next')} <kbd>{t('keys.enter')}</kbd>
           </button>
         </div>
       ) : (
-        <div className="row">
+        <div className="row dock">
           <button className="btn primary" onClick={submit}>
             {t('write.check')}
           </button>

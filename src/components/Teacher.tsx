@@ -8,6 +8,8 @@ import { useCloud } from '../cloud/CloudProvider'
 import { fetchPeople, sendAssignment, type Profile } from '../cloud/api'
 import { useApp } from '../store'
 import Icon from './Icon'
+import Empty from './Empty'
+import { useToast } from '../hooks/useToast'
 
 const SHOWN = 40
 
@@ -17,10 +19,11 @@ export default function Teacher() {
   const { lang } = useApp()
   const { user } = useCloud()
   const navigate = useNavigate()
+  const toast = useToast()
   const [query, setQuery] = useState('')
   const [picked, setPicked] = useState<number[]>([])
   const [note, setNote] = useState('')
-  const [students, setStudents] = useState<Profile[]>([])
+  const [students, setStudents] = useState<Profile[] | null>(null)
   const [student, setStudent] = useState('')
   const [busy, setBusy] = useState(false)
   const [failed, setFailed] = useState(false)
@@ -56,6 +59,7 @@ export default function Teacher() {
         picked.map((i) => WORDS[i].en),
         note.trim(),
       )
+      toast(t('toast.sent', { count: picked.length }))
       navigate('/')
     } catch {
       setFailed(true)
@@ -80,6 +84,7 @@ export default function Teacher() {
           />
         </div>
         <p className="group-h">{t('list.count', { count: matches.length })}</p>
+        {matches.length === 0 && <Empty icon="search" title={t('empty.noMatches')} />}
         <ul className="group">
           {matches.slice(0, SHOWN).map(({ w, i }) => {
             const on = picked.includes(i)
@@ -107,7 +112,7 @@ export default function Teacher() {
       </div>
 
       <aside className="card teacher-panel" aria-labelledby="h-picked">
-        {students.length > 0 ? (
+        {students && students.length > 0 ? (
           <select
             className="input small"
             aria-label={t('cloud.student')}
@@ -121,7 +126,7 @@ export default function Teacher() {
             ))}
           </select>
         ) : (
-          <p className="muted small-note">{t('dash.noStudent')}</p>
+          <p className="muted small-note">{t(students ? 'dash.noStudent' : 'gate.loading')}</p>
         )}
         <h2 id="h-picked" className="h-sm" aria-live="polite">
           {t('teacher.picked', { n: picked.length, max: MAX_ASSIGNED })}

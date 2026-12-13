@@ -42,10 +42,50 @@ export default function Home() {
   const s = computeStats(state)
   const goal = state.set.goal
   const goalPct = Math.min(100, Math.round((s.today / goal) * 100))
+  // what the next session will hold: due words first, then new ones
+  const review = Math.min(s.due, state.set.size)
+  const fresh = Math.min(s.fresh, state.set.size - review)
   return (
     <div className="home-grid">
-      <AssignmentCard />
       <div className="stack">
+        <section className="card today" aria-labelledby="h-today">
+          <div className="between">
+            <h2 id="h-today" className="today-t">
+              {t('home.today')}
+            </h2>
+            <span className="streak">
+              <Icon name="flame" size={18} /> {s.streak} {t('home.streak', { count: s.streak })}
+            </span>
+          </div>
+          <p className="muted">
+            {review + fresh > 0 ? t('home.plan', { review, fresh }) : t('home.allDone')}
+          </p>
+          <Link className="btn primary wide big" to="/practice/cards">
+            {t('home.start')} <Icon name="right" size={20} />
+          </Link>
+          <div className="between small-note">
+            <span>{t('home.goal')}</span>
+            <span className="muted">{t('home.goalCount', { today: s.today, goal })}</span>
+          </div>
+          <div
+            className="mini-bar big"
+            role="progressbar"
+            aria-label={t('home.goal')}
+            aria-valuemin={0}
+            aria-valuemax={goal}
+            aria-valuenow={Math.min(s.today, goal)}
+          >
+            <i style={{ width: `${goalPct}%` }} />
+          </div>
+          {goalPct >= 100 && (
+            <p className="ok-t">
+              <Icon name="check" size={18} /> {t('home.goalDone')}
+            </p>
+          )}
+        </section>
+
+        <AssignmentCard />
+
         <section className="card hero" aria-labelledby="h-progress">
           <Ring value={s.learned} total={s.total} />
           <div className="hero-side">
@@ -64,45 +104,6 @@ export default function Home() {
               </li>
             </ul>
           </div>
-        </section>
-
-        <section className="grid2">
-          <div className="card stat">
-            <span className="stat-icon orange">
-              <Icon name="flame" size={18} />
-            </span>
-            <span className="stat-n">{s.streak}</span>
-            <span className="muted">{t('home.streak', { count: s.streak })}</span>
-          </div>
-          <div className="card stat">
-            <span className="stat-icon blue">
-              <Icon name="clock" size={18} />
-            </span>
-            <span className="stat-n">{s.due}</span>
-            <span className="muted">{t('home.due')}</span>
-          </div>
-        </section>
-
-        <section className="card">
-          <div className="between">
-            <h2 className="h-sm">{t('home.goal')}</h2>
-            <span className="muted">{t('home.goalCount', { today: s.today, goal })}</span>
-          </div>
-          <div
-            className="mini-bar big"
-            role="progressbar"
-            aria-label={t('home.goal')}
-            aria-valuemin={0}
-            aria-valuemax={goal}
-            aria-valuenow={Math.min(s.today, goal)}
-          >
-            <i style={{ width: `${goalPct}%` }} />
-          </div>
-          {goalPct >= 100 && (
-            <p className="ok-t">
-              <Icon name="check" size={18} /> {t('home.goalDone')}
-            </p>
-          )}
         </section>
       </div>
 

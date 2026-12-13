@@ -11,6 +11,7 @@ import { fetchAssignments } from '../cloud/api'
 import { PRACTICE } from '../practice'
 import { useApp } from '../store'
 import Icon from './Icon'
+import Empty from './Empty'
 
 /** Student home: the words the teacher assigned. They appear by themselves; results are sent back. */
 export default function AssignmentCard() {
@@ -48,11 +49,11 @@ export default function AssignmentCard() {
 
   if (!assignment) {
     return (
-      <section className="card span2" aria-labelledby="h-homework">
+      <section className="card" aria-labelledby="h-homework">
         <h2 id="h-homework" className="h-sm">
           {t('assignment.title')}
         </h2>
-        <p className="muted small-note">{t('assignment.none')}</p>
+        <Empty icon="teacher" title={t('assignment.none')} />
       </section>
     )
   }
@@ -63,7 +64,7 @@ export default function AssignmentCard() {
   const clozeOk = found.some((i) => CLOZE_POOL.includes(i))
 
   return (
-    <section className="card span2 homework" aria-labelledby="h-homework">
+    <section className="card homework" aria-labelledby="h-homework">
       <div className="between">
         <h2 id="h-homework" className="h-sm">
           {t('assignment.title')}

@@ -8,7 +8,7 @@ import Session from './components/Session'
 import Teacher from './components/Teacher'
 import TeacherDashboard from './components/TeacherDashboard'
 import { useProfile } from './cloud/role'
-import Account from './components/Account'
+import ToastProvider from './components/Toast'
 import AdminUsers from './components/AdminUsers'
 import { saveResult } from './cloud/api'
 import { WORDS } from './domain/words'
@@ -49,33 +49,35 @@ function PracticePage() {
 
 /**
  * Routes use the hash (#/words/12). Which pages exist depends on the role.
- * Student: /, /words, /words/:id, /practice/:mode, /settings, /account
- * Teacher: / (the student), /assign, /settings, /account
+ * Student: /, /words, /words/:id, /practice/:mode, /settings
+ * Teacher: / (the student), /assign, /settings
  * Admin (a flag on either role): additionally /users
  */
 export default function App() {
   const { role, admin } = useProfile()
   return (
-    <Routes>
-      <Route element={<Shell />}>
-        {role === 'teacher' ? (
-          <>
-            <Route index element={<TeacherDashboard />} />
-            <Route path="assign" element={<Teacher />} />
-          </>
-        ) : (
-          <>
-            <Route index element={<Home />} />
-            <Route path="words" element={<List />} />
-            <Route path="words/:id" element={<List />} />
-            <Route path="practice/:mode" element={<PracticePage />} />
-          </>
-        )}
-        {admin && <Route path="users" element={<AdminUsers />} />}
-        <Route path="settings" element={<Settings />} />
-        <Route path="account" element={<Account />} />
-        <Route path="*" element={<Navigate to="/" replace />} />
-      </Route>
-    </Routes>
+    <ToastProvider>
+      <Routes>
+        <Route element={<Shell />}>
+          {role === 'teacher' ? (
+            <>
+              <Route index element={<TeacherDashboard />} />
+              <Route path="assign" element={<Teacher />} />
+            </>
+          ) : (
+            <>
+              <Route index element={<Home />} />
+              <Route path="words" element={<List />} />
+              <Route path="words/:id" element={<List />} />
+              <Route path="practice/:mode" element={<PracticePage />} />
+            </>
+          )}
+          {admin && <Route path="users" element={<AdminUsers />} />}
+          <Route path="settings" element={<Settings />} />
+          <Route path="account" element={<Navigate to="/settings" replace />} />
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Route>
+      </Routes>
+    </ToastProvider>
   )
 }

@@ -72,7 +72,11 @@
     "goalDone": "Goal reached",
     "exercises_one": "Exercises · {{count}} word",
     "exercises_other": "Exercises · {{count}} words",
-    "order": "Words due for review come first, then new ones."
+    "order": "Words due for review come first, then new ones.",
+    "today": "Today's session",
+    "start": "Start today's session",
+    "plan": "To review: {{review}} · New: {{fresh}}",
+    "allDone": "Nothing is due. You can still practise."
   },
   "session": {
     "complete": "Session complete",
@@ -91,14 +95,18 @@
     "correctFirst": "Correct first try",
     "toRevisit": "To revisit",
     "remaining": "Remaining",
-    "keyboard": "Keyboard"
+    "keyboard": "Keyboard",
+    "mistakes": "Words to work on",
+    "repeatMissed_one": "Repeat {{count}} word",
+    "repeatMissed_other": "Repeat {{count}} words"
   },
   "card": {
     "hint": "Tap the card to see the answer",
     "flip": "Flip",
     "stillLearning": "Still learning",
     "know": "I know it",
-    "keysHelp": "Keys: {{space}} flips, ← / → answers, S pronounces"
+    "keysHelp": "Keys: {{space}} flips, ← / → answers, S pronounces",
+    "swipeHelp": "Swipe right if you know it, left if you are still learning."
   },
   "quiz": {
     "known": "You already know this word — write it yourself",
@@ -287,5 +295,18 @@
     "invalid": "Wrong email or password.",
     "exists": "An account with this email already exists.",
     "showPassword": "Show password"
+  },
+  "toast": {
+    "sent_one": "{{count}} word sent",
+    "sent_other": "{{count}} words sent",
+    "deleted": "Assignment deleted",
+    "nameSaved": "Name saved",
+    "teacher": "{{name}} is now the teacher",
+    "student": "{{name}} is now the student",
+    "reset": "Progress cleared"
+  },
+  "empty": {
+    "chooseStudent": "Choose a student",
+    "noMatches": "No words match your search"
   }
 }

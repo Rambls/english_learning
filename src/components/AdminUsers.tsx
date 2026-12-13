@@ -2,11 +2,14 @@ import { useCallback, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { adminListUsers, adminSetStudent, adminSetTeacher, type AdminUser } from '../cloud/api'
 import { useCloud } from '../cloud/CloudProvider'
+import { useToast } from '../hooks/useToast'
+import Skeleton from './Skeleton'
 
 /** Administrator: all accounts, and who is the teacher and the student. */
 export default function AdminUsers() {
   const { t, i18n } = useTranslation()
   const { user } = useCloud()
+  const toast = useToast()
   const [users, setUsers] = useState<AdminUser[] | null>(null)
   const [error, setError] = useState(false)
   const [busy, setBusy] = useState(false)
@@ -24,13 +27,16 @@ export default function AdminUsers() {
     void load()
   }, [load])
 
-  const change = async (action: () => Promise<void>, ownRole: boolean) => {
+  const change = async (action: () => Promise<void>, ownRole: boolean, done: string) => {
     setBusy(true)
     try {
       await action()
       // my own menu depends on my role
       if (ownRole) window.location.reload()
-      else await load()
+      else {
+        await load()
+        toast(done)
+      }
     } catch {
       setError(true)
     } finally {
@@ -46,7 +52,7 @@ export default function AdminUsers() {
   return (
     <div className="stack">
       {error && <p className="card bad-t">{t('cloud.failed')}</p>}
-      {users === null && !error && <p className="card muted">{t('gate.loading')}</p>}
+      {users === null && !error && <Skeleton cards={2} />}
       {users && (
         <>
           <p className="group-h">{t('admin.count', { count: users.length })}</p>
@@ -80,7 +86,8 @@ export default function AdminUsers() {
                           if (confirm(t('admin.confirmTeacher', { name: nameOf(u) })))
                             void change(
                               () => adminSetTeacher(u.user_id),
-                              self || (!!teacher && teacher.user_id === user?.id),
+                              self || teacher?.user_id === user?.id,
+                              t('toast.teacher', { name: nameOf(u) }),
                             )
                         }}
                       >
@@ -91,7 +98,13 @@ export default function AdminUsers() {
                       <button
                         className="btn small"
                         disabled={busy || !teacher}
-                        onClick={() => void change(() => adminSetStudent(u.user_id), false)}
+                        onClick={() =>
+                          void change(
+                            () => adminSetStudent(u.user_id),
+                            false,
+                            t('toast.student', { name: nameOf(u) }),
+                          )
+                        }
                       >
                         {t('admin.makeStudent')}
                       </button>

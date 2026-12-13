@@ -4,6 +4,7 @@ import { cloudEnabled } from '../cloud/client'
 import { useCloud } from '../cloud/CloudProvider'
 import { fetchPeople, renameMe, type People } from '../cloud/api'
 import { useProfile } from '../cloud/role'
+import { useToast } from '../hooks/useToast'
 
 /** Sign in, sync status, and the links between teachers and students. */
 export default function Account() {
@@ -16,6 +17,7 @@ export default function Account() {
 function SignedIn({ userId, email }: { userId: string; email: string }) {
   const { t } = useTranslation()
   const { sync } = useCloud()
+  const toast = useToast()
   const { role, setName: setHeaderName } = useProfile()
   const [people, setPeople] = useState<People | null>(null)
   const [name, setName] = useState('')
@@ -70,6 +72,7 @@ function SignedIn({ userId, email }: { userId: string; email: string }) {
               renameMe(userId, name.trim())
                 .then(() => setHeaderName(name.trim()))
                 .then(load)
+                .then(() => toast(t('toast.nameSaved')))
                 .catch(() => setError(t('cloud.failed')))
             }}
           >

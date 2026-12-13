@@ -68,13 +68,7 @@ export default function Shell() {
   const page = pages.find((p) => (p.end ? pathname === p.to : pathname.startsWith(p.to)))
   const title = cfg
     ? t(`practice.${cfg.mode}.title`)
-    : t(
-        pathname === '/settings'
-          ? 'nav.settings'
-          : pathname === '/account'
-            ? 'nav.account'
-            : (page?.key ?? pages[0].key),
-      )
+    : t(pathname === '/settings' ? 'nav.settings' : (page?.key ?? pages[0].key))
   // Selecting a word (#/words/12) must not scroll or move focus, only a change of section does.
   const section = cfg ? `practice/${cfg.mode}` : pathname.split('/')[1] || 'home'
 
@@ -185,16 +179,13 @@ export default function Shell() {
           <div className="page-head">
             <h1 className="page-title">{title}</h1>
             <div className="user-bar">
-              <NavLink to="/account" className="user-name" title={t('nav.account')}>
-                <Icon name="user" size={18} />
-                <span>{userName}</span>
-              </NavLink>
               <NavLink
                 to="/settings"
-                className="btn small icon-only"
-                aria-label={t('nav.settings')}
+                className="btn small user-name"
+                aria-label={`${userName} · ${t('nav.settings')}`}
                 title={t('nav.settings')}
               >
+                <span>{userName}</span>
                 <Icon name="gear" size={20} />
               </NavLink>
               <button

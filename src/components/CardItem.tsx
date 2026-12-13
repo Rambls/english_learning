@@ -1,7 +1,8 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState, type PointerEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { WORDS } from '../domain/words'
 import { prompt, answerOf } from '../domain/srs'
+import { swipeResult } from '../domain/swipe'
 import { speak } from '../lib/speech'
 import { languageName } from '../lib/intl'
 import { useKeydown } from '../hooks/useKeydown'
@@ -37,11 +38,43 @@ export default function CardItem({ i, dir, auto, onResult, showInfo = true, onRe
     else if (e.key.toLowerCase() === 's') speak(w.en)
   })
 
+  // touch: drag the card right ("I know it") or left ("still learning")
+  const start = useRef<{ x: number; y: number } | null>(null)
+  const dragged = useRef(false)
+  const [drag, setDrag] = useState(0)
+  const onPointerDown = (e: PointerEvent) => {
+    dragged.current = false
+    if (e.pointerType !== 'mouse') start.current = { x: e.clientX, y: e.clientY }
+  }
+  const onPointerMove = (e: PointerEvent) => {
+    if (!start.current) return
+    const dx = e.clientX - start.current.x
+    if (Math.abs(dx) > 10) dragged.current = true
+    setDrag(dx)
+  }
+  const release = () => {
+    start.current = null
+    setDrag(0)
+  }
+  const onPointerUp = (e: PointerEvent) => {
+    if (!start.current) return
+    const known = swipeResult(e.clientX - start.current.x, e.clientY - start.current.y)
+    release()
+    if (known !== null) onResult(known, known)
+  }
+
   return (
     <>
       <div
-        className={'flip' + (flipped ? ' on' : '')}
-        onClick={() => setFlipped((f) => !f)}
+        className={'flip' + (flipped ? ' on' : '') + (drag > 40 ? ' yes' : drag < -40 ? ' no' : '')}
+        style={drag ? { transform: `translateX(${drag}px) rotate(${drag / 30}deg)` } : undefined}
+        onClick={() => {
+          if (!dragged.current) setFlipped((f) => !f)
+        }}
+        onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
+        onPointerUp={onPointerUp}
+        onPointerCancel={release}
         aria-live="polite"
       >
         <div className="flip-inner">
@@ -79,7 +112,7 @@ export default function CardItem({ i, dir, auto, onResult, showInfo = true, onRe
           <Icon name="refresh" size={18} /> {t('card.flip')} <kbd>{t('keys.space')}</kbd>
         </button>
       </div>
-      <div className="row actions">
+      <div className="row actions dock">
         <button className="btn danger" onClick={() => onResult(false)}>
           <Icon name="x" size={18} /> {t('card.stillLearning')} <kbd>←</kbd>
         </button>
@@ -87,7 +120,8 @@ export default function CardItem({ i, dir, auto, onResult, showInfo = true, onRe
           <Icon name="check" size={18} /> {t('card.know')} <kbd>→</kbd>
         </button>
       </div>
-      <p className="muted center small-note">{t('card.keysHelp', { space: t('keys.space') })}</p>
+      <p className="muted center small-note keys-help">{t('card.keysHelp', { space: t('keys.space') })}</p>
+      <p className="muted center small-note swipe-help">{t('card.swipeHelp')}</p>
     </>
   )
 }

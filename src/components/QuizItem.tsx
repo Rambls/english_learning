@@ -89,13 +89,13 @@ function Choice({ i, dir, onResult, showInfo = true, onReveal }: ItemProps) {
         })}
       </div>
       {picked !== null && (
-        <div className="panel feedback" role="status">
+        <div className={'panel feedback ' + (picked === i ? 'good' : 'bad')} role="status">
           <p className={picked === i ? 'ok-t' : 'bad-t'}>
             <Icon name={picked === i ? 'check' : 'x'} size={18} />{' '}
             {picked === i ? t('quiz.correct') : t('quiz.notQuite')}
           </p>
           {showInfo && <WordInfo i={i} />}
-          <button className="btn primary wide" onClick={() => onResult(picked === i)}>
+          <button className="btn primary wide dock" onClick={() => onResult(picked === i)}>
             {t('quiz.next')} <kbd>{t('keys.enter')}</kbd>
           </button>
         </div>

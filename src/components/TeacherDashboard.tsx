@@ -14,12 +14,18 @@ import { studentStats, type StudentStats } from '../domain/studentStats'
 import { WORDS, nativeOf } from '../domain/words'
 import { keyOf } from '../domain/wordlist'
 import { useApp } from '../store'
+import { useProfile } from '../cloud/role'
+import { useToast } from '../hooks/useToast'
+import Empty from './Empty'
+import Skeleton from './Skeleton'
 
 /** Teacher home: the student's progress, difficult words and the assigned words with results. */
 export default function TeacherDashboard() {
   const { t, i18n } = useTranslation()
   const { user } = useCloud()
   const { lang } = useApp()
+  const { admin } = useProfile()
+  const toast = useToast()
   const [students, setStudents] = useState<Profile[] | null>(null)
   const [student, setStudent] = useState('')
   const [stats, setStats] = useState<StudentStats | null>(null)
@@ -54,8 +60,19 @@ export default function TeacherDashboard() {
   }, [load])
 
   if (error) return <p className="card bad-t">{t('cloud.failed')}</p>
-  if (students === null) return <p className="card muted">{t('gate.loading')}</p>
-  if (students.length === 0) return <p className="card muted">{t('dash.noStudent')}</p>
+  if (students === null) return <Skeleton />
+  if (students.length === 0)
+    return (
+      <div className="card">
+        <Empty icon="user" title={t('dash.noStudent')}>
+          {admin && (
+            <Link className="btn primary" to="/users">
+              {t('empty.chooseStudent')}
+            </Link>
+          )}
+        </Empty>
+      </div>
+    )
 
   const translation = new Map(WORDS.map((w) => [keyOf(w.en), nativeOf(w, lang)]))
   const current = students.find((s) => s.id === student)
@@ -115,7 +132,7 @@ export default function TeacherDashboard() {
 
           <section className="card">
             <h2 className="h-sm">{t('dash.hard')}</h2>
-            {stats.hard.length === 0 && <p className="muted small-note">{t('dash.noHard')}</p>}
+            {stats.hard.length === 0 && <Empty icon="check" title={t('dash.noHard')} />}
             <ul className="picked">
               {stats.hard.map((h) => (
                 <li key={h.word}>
@@ -132,7 +149,13 @@ export default function TeacherDashboard() {
 
       <section className="card">
         <h2 className="h-sm">{t('cloud.sentList')}</h2>
-        {assignments.length === 0 && <p className="muted small-note">{t('dash.noAssignments')}</p>}
+        {assignments.length === 0 && (
+          <Empty icon="book" title={t('dash.noAssignments')}>
+            <Link className="btn primary" to="/assign">
+              {t('nav.assign')}
+            </Link>
+          </Empty>
+        )}
         <ul className="sent">
           {assignments.map((a) => (
             <li key={a.id}>
@@ -141,7 +164,10 @@ export default function TeacherDashboard() {
                 <button
                   className="btn small danger"
                   onClick={() => {
-                    if (confirm(t('dash.confirmDelete'))) void deleteAssignment(a.id).then(load)
+                    if (confirm(t('dash.confirmDelete')))
+                      void deleteAssignment(a.id)
+                        .then(load)
+                        .then(() => toast(t('toast.deleted')))
                   }}
                 >
                   {t('dash.delete')}

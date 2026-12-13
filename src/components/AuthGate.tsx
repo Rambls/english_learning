@@ -4,6 +4,7 @@ import { cloudEnabled, supabase } from '../cloud/client'
 import { clearWordCache, loadCatalog } from '../cloud/words'
 import { ProfileContext, loadProfile, type Me } from '../cloud/role'
 import LoginPage from './LoginPage'
+import Skeleton from './Skeleton'
 
 /** Nothing of the app is shown without a signed-in user and the words loaded from the database. */
 export default function AuthGate({ children }: { children: ReactNode }) {
@@ -21,7 +22,7 @@ export default function AuthGate({ children }: { children: ReactNode }) {
   }, [])
 
   if (!cloudEnabled) return <Screen>{t('gate.notConfigured')}</Screen>
-  if (userId === undefined) return <Screen>{t('gate.loading')}</Screen>
+  if (userId === undefined) return <Loading />
   if (userId === null) return <LoginPage />
   return (
     <Catalog key={userId} userId={userId}>
@@ -56,7 +57,7 @@ function Catalog({ userId, children }: { userId: string; children: ReactNode }) 
         {children}
       </ProfileContext.Provider>
     )
-  if (status === 'loading') return <Screen>{t('gate.loading')}</Screen>
+  if (status === 'loading') return <Loading />
   return (
     <Screen>
       {status === 'empty' ? t('gate.noWords') : t('gate.loadFailed')}
@@ -75,6 +76,14 @@ function Catalog({ userId, children }: { userId: string; children: ReactNode }) 
         </button>
       </span>
     </Screen>
+  )
+}
+
+function Loading() {
+  return (
+    <main className="gate wide-gate">
+      <Skeleton />
+    </main>
   )
 }
 

@@ -54,6 +54,7 @@ export default function Session(props: SessionProps) {
     setRun(next)
   }
   const restart = () => setRun(newRun())
+  const repeatMissed = () => setRun(makeRun(shuffle(run.wrong)))
 
   if (done) {
     const pct = Math.round((run.ok / Math.max(1, run.total)) * 100)
@@ -64,9 +65,29 @@ export default function Session(props: SessionProps) {
         </span>
         <h2>{t('session.complete')}</h2>
         <p className="muted">{t('session.summary', { ok: run.ok, total: run.total, pct })}</p>
-        {run.wrong.length > 0 && <p className="muted small-note">{t('session.missed')}</p>}
+        {run.wrong.length > 0 && (
+          <>
+            <h3 className="h-sm">{t('session.mistakes')}</h3>
+            <ul className="picked missed">
+              {run.wrong.map((k) => (
+                <li key={k}>
+                  <b lang="en">{WORDS[k].en}</b>
+                  <span lang={lang} className="muted">
+                    {nativeOf(WORDS[k], lang)}
+                  </span>
+                </li>
+              ))}
+            </ul>
+            <p className="muted small-note">{t('session.missed')}</p>
+          </>
+        )}
         <div className="row">
-          <button className="btn primary" onClick={restart}>
+          {run.wrong.length > 0 && (
+            <button className="btn primary" onClick={repeatMissed}>
+              <Icon name="repeat" size={18} /> {t('session.repeatMissed', { count: run.wrong.length })}
+            </button>
+          )}
+          <button className={'btn' + (run.wrong.length ? '' : ' primary')} onClick={restart}>
             {t('session.again')}
           </button>
           <button className="btn" onClick={onExit}>

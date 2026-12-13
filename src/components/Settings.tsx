@@ -5,6 +5,8 @@ import { LOCALES } from '../locales/index'
 import { TRANSLATION_LANGS } from '../domain/words'
 import { directionLabel, languageName } from '../lib/intl'
 import Icon from './Icon'
+import Account from './Account'
+import { useToast } from '../hooks/useToast'
 import { useRole } from '../cloud/role'
 import type { Dir, LocaleCode } from '../types'
 
@@ -70,6 +72,7 @@ export default function Settings() {
   // a teacher does not practise: only language and reading options apply
   const student = useRole() === 'student'
   const file = useRef<HTMLInputElement>(null)
+  const toast = useToast()
 
   const exportData = () => {
     const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' })
@@ -86,7 +89,7 @@ export default function Settings() {
       const data: unknown = JSON.parse(await f.text())
       if (typeof data !== 'object' || data === null || !('cards' in data)) throw new Error('no cards')
       importData(data)
-      alert(t('settings.imported'))
+      toast(t('settings.imported'))
     } catch {
       alert(t('settings.readFail'))
     }
@@ -100,6 +103,13 @@ export default function Settings() {
 
   return (
     <div className="stack settings-grid">
+      <section aria-labelledby="h-account" className="span2">
+        <h2 id="h-account" className="group-h">
+          {t('nav.account')}
+        </h2>
+        <Account />
+      </section>
+
       <section aria-labelledby="h-lang" className="span2">
         <h2 id="h-lang" className="group-h">
           {t('settings.language')}
@@ -218,7 +228,9 @@ export default function Settings() {
             <button
               className="cell cell-btn"
               onClick={() => {
-                if (confirm(t('settings.confirmReset'))) reset()
+                if (!confirm(t('settings.confirmReset'))) return
+                reset()
+                toast(t('toast.reset'))
               }}
             >
               <span className="cell-label danger-t">{t('settings.reset')}</span>
