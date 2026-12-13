@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { WORDS, nativeOf } from '../domain/words'
-import { norm } from '../domain/srs'
+import { norm, shuffle } from '../domain/srs'
 import { MAX_ASSIGNED } from '../domain/assignment'
 import { useCloud } from '../cloud/CloudProvider'
 import { fetchPeople, sendAssignment, type Profile } from '../cloud/api'
@@ -49,6 +49,9 @@ export default function Teacher() {
   const full = picked.length >= MAX_ASSIGNED
   const toggle = (i: number) =>
     setPicked((p) => (p.includes(i) ? p.filter((x) => x !== i) : p.length >= MAX_ASSIGNED ? p : [...p, i]))
+
+  // replaces the selection; with a search, picks among the words found
+  const pickRandom = () => setPicked(shuffle(matches.map((m) => m.i)).slice(0, MAX_ASSIGNED))
 
   const assign = async () => {
     setBusy(true)
@@ -131,6 +134,9 @@ export default function Teacher() {
         <h2 id="h-picked" className="h-sm" aria-live="polite">
           {t('teacher.picked', { n: picked.length, max: MAX_ASSIGNED })}
         </h2>
+        <button className="btn" type="button" disabled={!matches.length} onClick={pickRandom}>
+          <Icon name="repeat" size={18} /> {t('teacher.random', { count: MAX_ASSIGNED })}
+        </button>
         {picked.length === 0 && (
           <p className="muted small-note">{t('teacher.hint', { max: MAX_ASSIGNED })}</p>
         )}

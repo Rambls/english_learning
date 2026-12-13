@@ -212,7 +212,9 @@
     "hint": "Pick up to {{max}} words for the student.",
     "refine": "Showing the first {{count}}. Use search to find others.",
     "remove": "Remove {{word}}",
-    "note": "Message for the student (optional)"
+    "note": "Message for the student (optional)",
+    "random_one": "Pick {{count}} random word",
+    "random_other": "Pick {{count}} random words"
   },
   "assignment": {
     "title": "Words from your teacher",
